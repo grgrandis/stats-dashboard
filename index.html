@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Tablero Económico INDEC Argentina (2016–2026)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tab-btn {
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+    }
+    .range-btn {
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .range-btn.active {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+    .seg-btn {
+      transition: all 0.15s ease;
+    }
+    .seg-btn.active {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-card {
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.08);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">Tablero Económico INDEC Argentina</h1>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Mirror no oficial</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500">Series históricas 2016–2026 · Datos del Catálogo API-INDEC</p>
+          </div>
+        </div>
+
+        <!-- Global Time Filter -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-medium text-slate-500 mr-1 hidden sm:inline">Período:</span>
+          <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl gap-1 overflow-x-auto no-scrollbar" id="rangeSelector">
+            <button data-range="12m" class="range-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">12M</button>
+            <button data-range="2024" class="range-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">2024–2026</button>
+            <button data-range="2020" class="range-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">2020–2026</button>
+            <button data-range="all" class="range-btn active px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Todo (2016–2026)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="mt-4 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="tabNav" aria-label="Secciones del tablero">
+        <button data-tab="resumen" class="tab-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 inline-flex items-center gap-2">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Resumen
+        </button>
+        <button data-tab="inflacion" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 inline-flex items-center gap-2">
+          <i data-lucide="trending-up" class="w-4 h-4"></i> Inflación y Salarios
+        </button>
+        <button data-tab="actividad" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 inline-flex items-center gap-2">
+          <i data-lucide="factory" class="w-4 h-4"></i> Actividad y Sectores
+        </button>
+        <button data-tab="social" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 inline-flex items-center gap-2">
+          <i data-lucide="users" class="w-4 h-4"></i> Trabajo y Pobreza
+        </button>
+        <button data-tab="comercio" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 inline-flex items-center gap-2">
+          <i data-lucide="ship" class="w-4 h-4"></i> Comercio Exterior
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- TAB: RESUMEN -->
+    <section id="tab-resumen" class="tab-panel space-y-6">
+      <!-- KPI Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4" id="kpiGrid"></div>
+
+      <!-- Overview Charts 2x2 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card p-5">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Inflación mensual (IPC nacional)</h2>
+              <p class="text-xs text-slate-500">Nivel general vs. Núcleo (% mensual publicado)</p>
+            </div>
+            <button data-goto="inflacion" class="goto-btn text-xs font-semibold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1 shrink-0">
+              Ver detalle <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div class="relative h-64"><canvas id="ovIpcChart"></canvas></div>
+        </div>
+
+        <div class="card p-5">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Actividad económica (EMAE)</h2>
+              <p class="text-xs text-slate-500">Índice desestacionalizado (base 2004 = 100)</p>
+            </div>
+            <button data-goto="actividad" class="goto-btn text-xs font-semibold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1 shrink-0">
+              Ver detalle <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div class="relative h-64"><canvas id="ovEmaeChart"></canvas></div>
+        </div>
+
+        <div class="card p-5">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Pobreza e indigencia (EPH)</h2>
+              <p class="text-xs text-slate-500">% de personas, 31 aglomerados urbanos (2026 S1 prov.)</p>
+            </div>
+            <button data-goto="social" class="goto-btn text-xs font-semibold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1 shrink-0">
+              Ver detalle <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div class="relative h-64"><canvas id="ovPovertyChart"></canvas></div>
+        </div>
+
+        <div class="card p-5">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Balanza comercial anual</h2>
+              <p class="text-xs text-slate-500">Expo FOB vs. Impo CIF (M USD · 2026 ene–nov)*</p>
+            </div>
+            <button data-goto="comercio" class="goto-btn text-xs font-semibold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1 shrink-0">
+              Ver detalle <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div class="relative h-64"><canvas id="ovTradeChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="bg-slate-100/80 border border-slate-200 rounded-xl px-4 py-3 text-xs text-slate-600 leading-relaxed">
+        <strong>Notas metodológicas:</strong> * En comercio exterior, las sumas son calculadas excluyendo filas con secreto estadístico (filas confidenciales en exportaciones); los totales oficiales del INDEC pueden ser mayores. Pobreza 2026 S1, EPH 2026 T3 e ICC 2026-06 a 2026-11 son <strong>datos provisorios</strong>.
+      </div>
+    </section>
+
+    <!-- TAB: INFLACIÓN Y SALARIOS -->
+    <section id="tab-inflacion" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Inflación, Salarios y Canastas Básicas</h2>
+          <p class="text-xs sm:text-sm text-slate-500">IPC nacional (base dic-2016), Índice de salarios (base oct-2016) y Canastas GBA en pesos</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="inline-flex bg-slate-200/70 p-1 rounded-xl text-xs font-semibold" id="ipcModeToggle">
+            <button data-mode="v_m" class="seg-btn active px-3 py-1.5 rounded-lg text-slate-600">Mensual (%)</button>
+            <button data-mode="v_ia" class="seg-btn px-3 py-1.5 rounded-lg text-slate-600">Interanual (%)</button>
+          </div>
+          <button id="exportInflacionCsv" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-1" id="ipcTitle">IPC Nacional: Nivel General vs. Núcleo (%)</h3>
+          <p class="text-xs text-slate-500 mb-3">Variaciones publicadas por INDEC (dataset <span class="font-mono">ipc_nacional</span>)</p>
+          <div class="relative h-72"><canvas id="ipcChart"></canvas></div>
+        </div>
+
+        <div class="card p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-1" id="wagesTitle">Salarios por sector vs. IPC (%)</h3>
+          <p class="text-xs text-slate-500 mb-3">Nivel general, privado registrado y no registrado (rezago ~5 meses)</p>
+          <div class="relative h-72"><canvas id="wagesVsIpcChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card p-5">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Salario real estimado (rebasado a 100)</h3>
+              <p class="text-xs text-slate-500">Cálculo propio del tablero: <span class="font-mono">(Índice Salario / Índice IPC)</span> rebasado al inicio del período elegido</p>
+            </div>
+          </div>
+          <div class="relative h-72"><canvas id="realWageChart"></canvas></div>
+          <p class="mt-2 text-[11px] text-amber-700 bg-amber-50 border border-amber-200/70 rounded-lg px-2.5 py-1.5" id="realWageSummary"></p>
+        </div>
+
+        <div class="card p-5">
+          <div class="flex items-start justify-between gap-2 mb-2 flex-wrap">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Canastas Básicas GBA (en ARS)</h3>
+              <p class="text-xs text-slate-500">CBT (línea de pobreza) y CBA (línea de indigencia)</p>
+            </div>
+            <div class="inline-flex bg-slate-200/70 p-0.5 rounded-lg text-[11px] font-semibold" id="basketUnitToggle">
+              <button data-unit="ae" class="seg-btn active px-2.5 py-1 rounded-md text-slate-600">Adulto equiv.</button>
+              <button data-unit="h2" class="seg-btn px-2.5 py-1 rounded-md text-slate-600">Hogar tipo 2 (4)</button>
+            </div>
+          </div>
+          <div class="relative h-72"><canvas id="basketsChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card overflow-hidden">
+        <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">Tabla de datos (últimos 18 meses del filtro)</h3>
+          <span class="text-xs text-slate-500" id="inflacionRowCount"></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5">Período</th>
+                <th class="px-4 py-2.5 text-right">IPC m. (%)</th>
+                <th class="px-4 py-2.5 text-right">IPC i.a. (%)</th>
+                <th class="px-4 py-2.5 text-right">Núcleo m. (%)</th>
+                <th class="px-4 py-2.5 text-right">Sal. Gral m. (%)</th>
+                <th class="px-4 py-2.5 text-right">Sal. Gral i.a. (%)</th>
+                <th class="px-4 py-2.5 text-right">CBT Hogar 2 ($)</th>
+                <th class="px-4 py-2.5 text-right">CBA Hogar 2 ($)</th>
+              </tr>
+            </thead>
+            <tbody id="inflacionTableBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: ACTIVIDAD Y SECTORES -->
+    <section id="tab-actividad" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Actividad Económica, Industria y Construcción</h2>
+          <p class="text-xs sm:text-sm text-slate-500">EMAE (base 2004), IPI manufacturero (base 2004), IPI minero (base 2016) e ICC GBA</p>
+        </div>
+        <button id="exportActividadCsv" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 self-start sm:self-auto">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">EMAE: Índice desestacionalizado</h3>
+          <p class="text-xs text-slate-500 mb-3">Base 2004 = 100 · Anticipa la evolución del PIB</p>
+          <div class="relative h-72"><canvas id="emaeIndexChart"></canvas></div>
+        </div>
+
+        <div class="card p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">EMAE: Variación interanual (%)</h3>
+          <p class="text-xs text-slate-500 mb-3">Serie original (verde positivo, rojo negativo)</p>
+          <div class="relative h-72"><canvas id="emaeYoyChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">IPI Manufacturero vs. IPI Minero (i.a. %)</h3>
+          <p class="text-xs text-slate-500 mb-3">Variación interanual publicada, serie original (minero desde 2017)</p>
+          <div class="relative h-72"><canvas id="ipiYoyChart"></canvas></div>
+        </div>
+
+        <div class="card p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">Costo de la Construcción — ICC GBA (%)</h3>
+          <p class="text-xs text-slate-500 mb-3">Variación mensual (barras) e interanual (línea) · 2026-06 a 2026-11 provisorios</p>
+          <div class="relative h-72"><canvas id="iccChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card overflow-hidden">
+        <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">Tabla de actividad y construcción (últimos 18 meses del filtro)</h3>
+          <span class="text-xs text-slate-500" id="actividadRowCount"></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5">Período</th>
+                <th class="px-4 py-2.5 text-right">EMAE desest.</th>
+                <th class="px-4 py-2.5 text-right">EMAE i.a. (%)</th>
+                <th class="px-4 py-2.5 text-right">IPI Manuf. i.a. (%)</th>
+                <th class="px-4 py-2.5 text-right">IPI Minero i.a. (%)</th>
+                <th class="px-4 py-2.5 text-right">ICC m. (%)</th>
+                <th class="px-4 py-2.5 text-right">ICC i.a. (%)</th>
+                <th class="px-4 py-2.5">Estado ICC</th>
+              </tr>
+            </thead>
+            <tbody id="actividadTableBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: TRABAJO Y POBREZA -->
+    <section id="tab-social" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Mercado Laboral y Condiciones Sociales (EPH)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Total 31 aglomerados urbanos · EPH trimestral (trabajo) y semestral (pobreza e indigencia)</p>
+        </div>
+        <button id="exportSocialCsv" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 self-start sm:self-auto">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV (EPH)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">Pobreza e indigencia — Personas y hogares (%)</h3>
+          <p class="text-xs text-slate-500 mb-3">Serie semestral desde 2016 S2 · <span class="text-amber-700 font-medium">2026 S1 es dato provisorio</span></p>
+          <div class="relative h-72"><canvas id="povertyChart"></canvas></div>
+        </div>
+
+        <div class="card p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">Desocupación y subocupación (% PEA)</h3>
+          <p class="text-xs text-slate-500 mb-3">Serie trimestral desde 2016 T2 · <span class="text-amber-700 font-medium">2026 T3 es dato provisorio</span></p>
+          <div class="relative h-72"><canvas id="unemploymentChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">Tasas de actividad y empleo (% pob. total)</h3>
+          <p class="text-xs text-slate-500 mb-3">Evolución trimestral del empleo y la participación laboral</p>
+          <div class="relative h-72"><canvas id="activityEmploymentChart"></canvas></div>
+        </div>
+
+        <div class="card p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-1">Empleo formal e informal (% pob. total)</h3>
+          <p class="text-xs text-slate-500 mb-3">Disponible en la EPH a partir del 4° trimestre de 2023</p>
+          <div class="relative h-72"><canvas id="formalityChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card overflow-hidden">
+          <div class="px-5 py-3 border-b border-slate-200">
+            <h3 class="text-sm font-bold text-slate-900">Pobreza e indigencia (semestral)</h3>
+          </div>
+          <div class="overflow-x-auto max-h-80">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 sticky top-0">
+                <tr>
+                  <th class="px-4 py-2.5">Semestre</th>
+                  <th class="px-4 py-2.5 text-right">Pob. pers.</th>
+                  <th class="px-4 py-2.5 text-right">Ind. pers.</th>
+                  <th class="px-4 py-2.5 text-right">Pob. hog.</th>
+                  <th class="px-4 py-2.5 text-right">Ind. hog.</th>
+                </tr>
+              </thead>
+              <tbody id="povertyTableBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card overflow-hidden">
+          <div class="px-5 py-3 border-b border-slate-200">
+            <h3 class="text-sm font-bold text-slate-900">Mercado laboral EPH (trimestral)</h3>
+          </div>
+          <div class="overflow-x-auto max-h-80">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 sticky top-0">
+                <tr>
+                  <th class="px-4 py-2.5">Trimestre</th>
+                  <th class="px-4 py-2.5 text-right">Activ.</th>
+                  <th class="px-4 py-2.5 text-right">Empleo</th>
+                  <th class="px-4 py-2.5 text-right">Desoc.</th>
+                  <th class="px-4 py-2.5 text-right">Suboc.</th>
+                  <th class="px-4 py-2.5 text-right">Informal</th>
+                </tr>
+              </thead>
+              <tbody id="laborTableBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: COMERCIO EXTERIOR -->
+    <section id="tab-comercio" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Comercio Exterior de Bienes (2016–2026)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Exportaciones (FOB) e importaciones (CIF) en millones de USD · 2026 acumulado ene–nov</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="inline-flex bg-slate-200/70 p-1 rounded-xl text-xs font-semibold" id="tradeFlowToggle">
+            <button data-flow="expo" class="seg-btn active px-3 py-1.5 rounded-lg text-slate-600">Exportaciones (FOB)</button>
+            <button data-flow="impo" class="seg-btn px-3 py-1.5 rounded-lg text-slate-600">Importaciones (CIF)</button>
+          </div>
+          <button id="exportComercioCsv" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-xs text-amber-800 leading-relaxed flex items-start gap-2.5">
+        <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+        <span><strong>Aviso de secreto estadístico:</strong> Las sumas de comercio exterior excluyen filas confidenciales (en exportaciones 2016–2026 representan el 43,1% de las filas; en 2026 ene–nov el 52,3%). Los totales oficiales del INDEC incluyen esos registros y pueden ser mayores. El saldo comercial mostrado (<span class="font-mono">Expo − Impo</span>) es un cálculo propio del tablero sobre las sumas visibles.</span>
+      </div>
+
+      <div class="card p-5">
+        <h3 class="text-sm font-bold text-slate-900 mb-1">Evolución anual: Exportaciones FOB, Importaciones CIF y Saldo comercial (M USD)</h3>
+        <p class="text-xs text-slate-500 mb-3">2016–2026 (2026 incluye enero a noviembre)</p>
+        <div class="relative h-80"><canvas id="tradeAnnualChart"></canvas></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-1" id="tradeCountryTitle">Top 10 destinos de exportación (2026 ene–nov)</h3>
+          <p class="text-xs text-slate-500 mb-3">Millones de USD · Valores publicados sin filas confidenciales</p>
+          <div class="relative h-80"><canvas id="tradeCountryChart"></canvas></div>
+        </div>
+
+        <div class="card p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-1" id="tradeCatTitle">Exportaciones por gran rubro (2026 ene–nov)</h3>
+          <p class="text-xs text-slate-500 mb-3">Composición en millones de USD</p>
+          <div class="relative h-80"><canvas id="tradeCatChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card overflow-hidden">
+        <div class="px-5 py-3 border-b border-slate-200">
+          <h3 class="text-sm font-bold text-slate-900">Balanza comercial anual (M USD y miles de toneladas)</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5">Año</th>
+                <th class="px-4 py-2.5 text-right">Expo FOB (M USD)</th>
+                <th class="px-4 py-2.5 text-right">Impo CIF (M USD)</th>
+                <th class="px-4 py-2.5 text-right">Saldo calc. (M USD)</th>
+                <th class="px-4 py-2.5 text-right">Expo (miles t)</th>
+                <th class="px-4 py-2.5 text-right">Impo (miles t)</th>
+                <th class="px-4 py-2.5 text-right">Filas conf. expo</th>
+              </tr>
+            </thead>
+            <tbody id="tradeTableBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
+      <p><strong>Fuente: INDEC</strong> (Catálogo API-INDEC). Servicio <em>INDEC Argentina No Oficial</em> (no afiliado al INDEC).</p>
+      <p id="lastSyncText">Última sincronización del mirror: 29/12/2026</p>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // DATOS VERIFICADOS DEL INDEC (Catálogo API-INDEC, mirror no oficial)
+    // =========================================================================
+
+    // IPC Nacional - Nivel General (2016-12 a 2026-11): [periodo, v_m, v_ia, Indice]
+    const IPC_GEN = [
+      ["2016-12",null,null,100.0],["2017-01",1.6,null,101.5859],["2017-02",2.1,null,103.6859],["2017-03",2.4,null,106.1476],
+      ["2017-04",2.7,null,108.9667],["2017-05",1.4,null,110.5301],["2017-06",1.2,null,111.8477],["2017-07",1.7,null,113.7852],
+      ["2017-08",1.4,null,115.3819],["2017-09",1.9,null,117.5719],["2017-10",1.5,null,119.3528],["2017-11",1.4,null,120.994],
+      ["2017-12",3.1,24.8,124.7956],["2018-01",1.8,25.0,126.9887],["2018-02",2.4,25.4,130.0606],["2018-03",2.3,25.4,133.1054],
+      ["2018-04",2.7,25.5,136.7512],["2018-05",2.1,26.3,139.5893],["2018-06",3.7,29.5,144.8053],["2018-07",3.1,31.2,149.2966],
+      ["2018-08",3.9,34.4,155.1034],["2018-09",6.5,40.5,165.2383],["2018-10",5.4,45.9,174.1473],["2018-11",3.2,48.5,179.6388],
+      ["2018-12",2.6,47.6,184.2552],["2019-01",2.9,49.3,189.6101],["2019-02",3.8,51.3,196.7501],["2019-03",4.7,54.7,205.9571],
+      ["2019-04",3.4,55.8,213.0517],["2019-05",3.1,57.3,219.5691],["2019-06",2.7,55.8,225.537],["2019-07",2.2,54.4,230.494],
+      ["2019-08",4.0,54.5,239.6077],["2019-09",5.9,53.5,253.7102],["2019-10",3.3,50.5,262.0661],["2019-11",4.3,52.1,273.2158],
+      ["2019-12",3.7,53.8,283.4442],["2020-01",2.3,52.9,289.8299],["2020-02",2.0,50.3,295.666],["2020-03",3.3,48.4,305.5515],
+      ["2020-04",1.5,45.6,310.1243],["2020-05",1.5,43.4,314.9087],["2020-06",2.2,42.8,321.9738],["2020-07",1.9,42.4,328.2014],
+      ["2020-08",2.7,40.7,337.0632],["2020-09",2.8,36.6,346.6207],["2020-10",3.8,37.2,359.657],["2020-11",3.2,35.8,371.0211],
+      ["2020-12",4.0,36.1,385.8826],["2021-01",4.0,38.5,401.5071],["2021-02",3.6,40.7,415.8595],["2021-03",4.8,42.6,435.8657],
+      ["2021-04",4.1,46.3,453.6503],["2021-05",3.3,48.8,468.725],["2021-06",3.2,50.2,483.6049],["2021-07",3.0,51.8,498.0987],
+      ["2021-08",2.5,51.4,510.3942],["2021-09",3.5,52.5,528.4968],["2021-10",3.5,52.1,547.0802],["2021-11",2.5,51.2,560.9184],
+      ["2021-12",3.8,50.9,582.4575],["2022-01",3.9,50.7,605.0317],["2022-02",4.7,52.3,633.4341],["2022-03",6.7,55.1,676.0566],
+      ["2022-04",6.0,58.0,716.9399],["2022-05",5.1,60.7,753.147],["2022-06",5.3,64.0,793.0278],["2022-07",7.4,71.0,851.761],
+      ["2022-08",7.0,78.5,911.1316],["2022-09",6.2,83.0,967.3076],["2022-10",6.3,88.0,1028.706],["2022-11",4.9,92.4,1079.2787],
+      ["2022-12",5.1,94.8,1134.5875],["2023-01",6.0,98.8,1202.979],["2023-02",6.6,102.5,1282.7091],["2023-03",7.7,104.3,1381.1601],
+      ["2023-04",8.4,108.8,1497.2147],["2023-05",7.8,114.2,1613.5895],["2023-06",6.0,115.6,1709.6115],["2023-07",6.3,113.4,1818.0838],
+      ["2023-08",12.4,124.4,2044.2832],["2023-09",12.7,138.3,2304.9242],["2023-10",8.3,142.7,2496.273],["2023-11",12.8,160.9,2816.0628],
+      ["2023-12",25.5,211.4,3533.1922],["2024-01",20.6,254.2,4261.5324],["2024-02",13.2,276.2,4825.7881],["2024-03",11.0,287.9,5357.0929],
+      ["2024-04",8.8,289.4,5830.2271],["2024-05",4.2,276.4,6073.7165],["2024-06",4.6,271.5,6351.7145],["2024-07",4.0,263.4,6607.7479],
+      ["2024-08",4.2,236.7,6883.4412],["2024-09",3.5,209.0,7122.2421],["2024-10",2.7,193.0,7313.9542],["2024-11",2.4,166.0,7491.4314],
+      ["2024-12",2.7,117.8,7694.0075],["2025-01",2.2,84.5,7864.1257],["2025-02",2.4,66.9,8052.9927],["2025-03",3.7,55.9,8353.3158],
+      ["2025-04",2.8,47.3,8585.6078],["2025-05",1.5,43.5,8714.4871],["2025-06",1.6,39.4,8855.5681],["2025-07",1.9,36.6,9023.973],
+      ["2025-08",1.9,33.6,9193.2441],["2025-09",2.1,31.8,9384.0922],["2025-10",2.3,31.3,9603.8623],["2025-11",2.5,31.4,9841.3581],
+      ["2025-12",2.8,31.5,10121.3715],["2026-01",2.9,32.4,10413.0309],["2026-02",2.9,33.1,10714.6255],["2026-03",3.4,32.6,11077.0608],
+      ["2026-04",2.6,32.4,11363.0904],["2026-05",2.1,33.2,11607.3937],["2026-06",1.9,33.5,11826.4103],["2026-07",2.1,33.8,12076.3937],
+      ["2026-08",1.7,33.5,12276.766],["2026-09",1.9,33.4,12514.1508],["2026-10",2.2,33.1,12785.9321],["2026-11",1.5,31.9,12980.678]
+    ];
+
+    // IPC Nacional - Núcleo (2017-01 a 2026-11): [periodo, v_m, v_ia]
+    const IPC_CORE = [
+      ["2017-01",1.5,null],["2017-02",1.7,null],["2017-03",1.9,null],["2017-04",2.1,null],["2017-05",1.7,null],["2017-06",1.3,null],
+      ["2017-07",1.8,null],["2017-08",1.4,null],["2017-09",1.6,null],["2017-10",1.3,null],["2017-11",1.3,null],["2017-12",1.7,21.1],
+      ["2018-01",1.5,21.1],["2018-02",2.1,21.6],["2018-03",2.6,22.4],["2018-04",2.1,22.4],["2018-05",2.7,23.6],["2018-06",4.1,26.9],
+      ["2018-07",3.2,28.7],["2018-08",3.4,31.2],["2018-09",7.6,38.9],["2018-10",4.5,43.3],["2018-11",3.3,46.2],["2018-12",2.7,47.7],
+      ["2019-01",3.0,49.9],["2019-02",3.9,52.5],["2019-03",4.6,55.5],["2019-04",3.8,58.0],["2019-05",3.2,58.8],["2019-06",2.7,56.7],
+      ["2019-07",2.1,55.1],["2019-08",4.6,57.1],["2019-09",6.4,55.3],["2019-10",3.8,54.2],["2019-11",4.0,55.2],["2019-12",3.7,56.7],
+      ["2020-01",2.4,55.8],["2020-02",2.4,53.6],["2020-03",3.1,51.4],["2020-04",1.7,48.5],["2020-05",1.6,46.2],["2020-06",2.3,45.6],
+      ["2020-07",2.5,46.2],["2020-08",3.0,43.9],["2020-09",2.3,38.3],["2020-10",3.5,37.9],["2020-11",3.9,37.8],["2020-12",4.9,39.4],
+      ["2021-01",3.9,41.4],["2021-02",4.1,43.7],["2021-03",4.5,45.7],["2021-04",4.6,49.8],["2021-05",3.5,52.5],["2021-06",3.6,54.5],
+      ["2021-07",3.1,55.4],["2021-08",3.1,55.5],["2021-09",3.3,57.0],["2021-10",3.2,56.6],["2021-11",3.3,55.5],["2021-12",4.4,54.9],
+      ["2022-01",3.3,54.0],["2022-02",4.5,54.5],["2022-03",6.4,57.3],["2022-04",6.7,60.5],["2022-05",5.2,63.2],["2022-06",5.1,65.5],
+      ["2022-07",7.3,72.2],["2022-08",6.8,78.4],["2022-09",5.5,82.3],["2022-10",5.5,86.4],["2022-11",4.8,89.1],["2022-12",5.3,90.6],
+      ["2023-01",5.4,94.4],["2023-02",7.7,100.4],["2023-03",7.2,102.0],["2023-04",8.4,105.2],["2023-05",7.8,110.3],["2023-06",6.5,113.1],
+      ["2023-07",6.5,111.5],["2023-08",13.8,125.3],["2023-09",13.4,142.2],["2023-10",8.8,149.7],["2023-11",13.4,170.3],["2023-12",28.3,229.4],
+      ["2024-01",20.2,275.9],["2024-02",12.3,291.9],["2024-03",9.4,300.0],["2024-04",6.3,292.2],["2024-05",3.7,277.3],["2024-06",3.7,267.2],
+      ["2024-07",3.8,257.9],["2024-08",4.1,227.5],["2024-09",3.3,198.1],["2024-10",2.9,182.0],["2024-11",2.7,155.4],["2024-12",3.2,105.5],
+      ["2025-01",2.4,75.0],["2025-02",2.9,60.4],["2025-03",3.2,51.3],["2025-04",3.2,46.9],["2025-05",2.2,44.7],["2025-06",1.7,42.0],
+      ["2025-07",1.5,38.9],["2025-08",2.0,36.1],["2025-09",1.9,34.3],["2025-10",2.2,33.4],["2025-11",2.6,33.3],["2025-12",3.0,33.1],
+      ["2026-01",2.6,33.4],["2026-02",3.1,33.6],["2026-03",3.2,33.6],["2026-04",2.3,32.4],["2026-05",1.9,32.0],["2026-06",1.6,31.8],
+      ["2026-07",1.8,32.2],["2026-08",1.8,31.9],["2026-09",1.7,31.6],["2026-10",1.5,30.7],["2026-11",1.4,29.2]
+    ];
+
+    // Salarios Nivel General (2016-12 a 2026-10): [periodo, v_m, v_ia, indice]
+    const WAGES_GEN = [
+      ["2016-12",1.36,null,102.79],["2017-01",1.54,null,104.38],["2017-02",1.32,null,105.76],["2017-03",2.89,null,108.82],
+      ["2017-04",3.51,null,112.63],["2017-05",1.6,null,114.43],["2017-06",1.76,null,116.45],["2017-07",3.99,null,121.1],
+      ["2017-08",2.35,null,123.95],["2017-09",1.41,null,125.71],["2017-10",1.52,27.62,127.62],["2017-11",1.56,27.8,129.61],
+      ["2017-12",1.09,27.47,131.03],["2018-01",1.11,26.92,132.48],["2018-02",0.84,26.31,133.59],["2018-03",1.91,25.11,136.14],
+      ["2018-04",2.69,24.13,139.81],["2018-05",1.52,24.03,141.93],["2018-06",0.84,22.92,143.14],["2018-07",2.63,21.31,146.9],
+      ["2018-08",2.82,21.86,151.05],["2018-09",2.91,23.66,155.44],["2018-10",3.65,26.24,161.12],["2018-11",2.92,27.94,165.83],
+      ["2018-12",2.48,29.71,169.94],["2019-01",3.08,32.24,175.19],["2019-02",2.66,34.62,179.84],["2019-03",3.95,37.32,186.94],
+      ["2019-04",2.23,36.69,191.11],["2019-05",2.82,38.44,196.51],["2019-06",2.0,40.03,200.44],["2019-07",4.72,42.89,209.9],
+      ["2019-08",2.44,42.35,215.02],["2019-09",2.67,42.03,220.77],["2019-10",3.24,41.46,227.92],["2019-11",2.37,40.7,233.32],
+      ["2019-12",2.62,40.89,239.44],["2020-01",5.99,44.86,253.78],["2020-02",3.85,46.55,263.55],["2020-03",3.04,45.27,271.58],
+      ["2020-04",0.17,42.34,272.03],["2020-05",-0.07,38.34,271.84],["2020-06",0.6,36.43,273.47],["2020-07",1.79,32.62,278.37],
+      ["2020-08",2.0,32.04,283.92],["2020-09",2.5,31.82,291.02],["2020-10",4.1,32.92,302.94],["2020-11",3.29,34.12,312.92],
+      ["2020-12",1.76,32.99,318.42],["2021-01",3.27,29.58,328.84],["2021-02",4.33,30.17,343.06],["2021-03",5.02,32.66,360.28],
+      ["2021-04",3.21,36.69,371.84],["2021-05",2.84,40.68,382.42],["2021-06",2.28,43.04,391.16],["2021-07",4.91,47.42,410.37],
+      ["2021-08",3.18,49.13,423.41],["2021-09",4.0,51.31,440.34],["2021-10",4.03,51.21,458.07],["2021-11",3.94,52.15,476.11],
+      ["2021-12",2.57,53.36,488.33],["2022-01",3.76,54.08,506.68],["2022-02",3.13,52.32,522.56],["2022-03",7.39,55.76,561.16],
+      ["2022-04",4.96,58.41,589.01],["2022-05",6.22,63.6,625.63],["2022-06",4.84,67.69,655.94],["2022-07",5.54,68.7,692.32],
+      ["2022-08",6.52,74.17,737.46],["2022-09",6.73,78.74,787.08],["2022-10",5.14,80.66,827.54],["2022-11",6.71,85.48,883.06],
+      ["2022-12",5.27,90.36,929.56],["2023-01",4.71,92.1,973.35],["2023-02",6.0,97.44,1031.74],["2023-03",10.11,102.44,1136.04],
+      ["2023-04",5.67,103.81,1200.49],["2023-05",7.49,106.27,1290.46],["2023-06",6.06,108.66,1368.71],["2023-07",11.02,119.48,1519.5],
+      ["2023-08",7.61,121.75,1635.33],["2023-09",11.68,132.03,1826.29],["2023-10",8.33,139.07,1978.41],["2023-11",9.06,144.34,2157.73],
+      ["2023-12",8.85,152.68,2348.79],["2024-01",16.44,180.99,2734.97],["2024-02",13.32,200.38,3099.2],["2024-03",10.27,200.81,3417.34],
+      ["2024-04",10.15,213.56,3764.21],["2024-05",8.32,215.96,4077.32],["2024-06",6.19,216.34,4329.8],["2024-07",7.47,206.19,4653.26],
+      ["2024-08",5.65,200.62,4916.19],["2024-09",4.71,181.86,5147.61],["2024-10",4.59,172.14,5383.96],["2024-11",3.84,159.12,5591.0],
+      ["2024-12",3.12,145.47,5765.54],["2025-01",2.93,116.99,5934.47],["2025-02",3.83,98.81,6161.52],["2025-03",2.97,85.66,6344.81],
+      ["2025-04",3.38,74.25,6559.31],["2025-05",2.99,65.68,6755.22],["2025-06",2.98,60.66,6956.46],["2025-07",2.48,53.21,7129.22],
+      ["2025-08",3.16,49.6,7354.44],["2025-09",2.22,46.04,7518.03],["2025-10",2.5,43.13,7705.88],["2025-11",1.78,40.28,7843.14],
+      ["2025-12",1.61,38.23,7969.6],["2026-01",2.54,37.7,8171.66],["2026-02",2.43,35.84,8370.04],["2026-03",3.4,36.41,8654.99],
+      ["2026-04",3.73,36.88,8978.1],["2026-05",2.22,35.86,9177.39],["2026-06",2.89,35.74,9442.5],["2026-07",2.82,36.18,9708.64],
+      ["2026-08",2.73,35.61,9973.55],["2026-09",1.25,34.32,10098.36],["2026-10",1.57,33.1,10256.69]
+    ];
+
+    // Salarios Sector Privado Registrado (2016-12 a 2026-10): [periodo, v_m, v_ia, indice]
+    const WAGES_PRIV = [
+      ["2016-12",1.06,32.99,102.89],["2017-01",3.36,34.74,106.34],["2017-02",1.26,34.54,107.69],["2017-03",1.45,35.22,109.26],
+      ["2017-04",3.36,31.44,112.93],["2017-05",1.99,29.79,115.18],["2017-06",1.77,30.03,117.23],["2017-07",4.76,31.54,122.8],
+      ["2017-08",1.43,31.04,124.55],["2017-09",1.16,30.39,126.0],["2017-10",1.77,28.23,128.23],["2017-11",1.41,27.74,130.04],
+      ["2017-12",0.74,27.33,131.01],["2018-01",1.71,25.3,133.25],["2018-02",0.79,24.72,134.31],["2018-03",1.43,24.68,136.23],
+      ["2018-04",3.51,24.86,141.01],["2018-05",2.45,25.42,144.47],["2018-06",1.39,24.94,146.47],["2018-07",2.37,22.11,149.94],
+      ["2018-08",2.84,23.8,154.2],["2018-09",2.34,25.25,157.82],["2018-10",3.83,27.79,163.86],["2018-11",2.56,29.24,168.06],
+      ["2018-12",1.66,30.41,170.85],["2019-01",3.54,32.76,176.91],["2019-02",2.74,35.33,181.76],["2019-03",3.58,38.2,188.26],
+      ["2019-04",2.77,37.21,193.47],["2019-05",4.23,39.59,201.66],["2019-06",2.64,41.32,206.99],["2019-07",4.29,43.96,215.86],
+      ["2019-08",2.78,43.89,221.87],["2019-09",2.63,44.29,227.72],["2019-10",3.78,44.22,236.31],["2019-11",2.77,44.51,242.85],
+      ["2019-12",1.52,44.3,246.54],["2020-01",8.54,51.26,267.6],["2020-02",4.62,54.04,279.97],["2020-03",2.29,52.13,286.4],
+      ["2020-04",-0.23,47.69,285.74],["2020-05",-0.24,41.36,285.06],["2020-06",0.13,37.9,285.44],["2020-07",1.31,33.97,289.19],
+      ["2020-08",2.06,33.02,295.13],["2020-09",2.17,32.42,301.54],["2020-10",5.34,34.42,317.66],["2020-11",2.64,34.26,326.04],
+      ["2020-12",1.6,34.37,331.26],["2021-01",4.03,28.78,344.61],["2021-02",5.14,29.42,362.33],["2021-03",3.96,31.52,376.68],
+      ["2021-04",4.74,38.08,394.54],["2021-05",3.51,43.26,408.38],["2021-06",1.76,45.58,415.55],["2021-07",5.16,51.12,437.0],
+      ["2021-08",3.34,53.03,451.64],["2021-09",3.6,55.17,467.91],["2021-10",3.71,52.77,485.29],["2021-11",4.47,55.5,507.0],
+      ["2021-12",1.44,55.27,514.34],["2022-01",4.63,56.17,538.17],["2022-02",3.87,54.28,559.01],["2022-03",5.42,56.44,589.31],
+      ["2022-04",5.6,57.72,622.29],["2022-05",6.97,63.0,665.66],["2022-06",5.06,68.3,699.36],["2022-07",5.38,68.65,737.01],
+      ["2022-08",8.14,76.48,797.04],["2022-09",5.82,80.24,843.4],["2022-10",5.3,83.0,888.1],["2022-11",7.34,88.03,953.34],
+      ["2022-12",4.54,93.77,996.62],["2023-01",4.59,93.69,1042.37],["2023-02",6.9,99.34,1114.31],["2023-03",7.88,103.98,1202.08],
+      ["2023-04",6.86,106.43,1284.57],["2023-05",8.14,108.7,1389.24],["2023-06",5.7,109.97,1468.48],["2023-07",10.78,120.73,1626.81],
+      ["2023-08",8.34,121.13,1762.46],["2023-09",13.23,136.61,1995.58],["2023-10",8.73,144.32,2169.81],["2023-11",9.94,150.23,2385.55],
+      ["2023-12",11.04,165.78,2648.87],["2024-01",19.99,204.91,3178.28],["2024-02",14.07,225.35,3625.42],["2024-03",9.99,231.72,3987.49],
+      ["2024-04",11.97,247.56,4464.6],["2024-05",7.68,246.04,4807.34],["2024-06",6.69,249.28,5129.04],["2024-07",6.27,235.06,5450.78],
+      ["2024-08",5.04,224.85,5725.38],["2024-09",3.77,197.71,5941.03],["2024-10",3.95,184.62,6175.77],["2024-11",3.28,167.37,6378.33],
+      ["2024-12",2.79,147.52,6556.47],["2025-01",2.3,111.04,6707.3],["2025-02",2.31,89.28,6862.13],["2025-03",2.16,75.81,7010.54],
+      ["2025-04",2.53,61.0,7187.95],["2025-05",1.98,52.47,7329.99],["2025-06",1.73,45.39,7457.02],["2025-07",2.17,39.78,7619.01],
+      ["2025-08",2.24,36.06,7789.94],["2025-09",1.37,32.92,7896.9],["2025-10",2.08,30.53,8061.11],["2025-11",2.13,29.07,8232.68],
+      ["2025-12",2.53,28.74,8441.0],["2026-01",2.13,28.53,8620.98],["2026-02",1.56,27.59,8755.26],["2026-03",2.06,27.46,8935.48],
+      ["2026-04",4.0,29.28,9292.93],["2026-05",2.0,29.32,9478.84],["2026-06",1.94,29.57,9662.32],["2026-07",2.25,29.67,9879.87],
+      ["2026-08",2.83,30.42,10159.65],["2026-09",1.94,31.15,10357.14],["2026-10",2.1,31.18,10574.77]
+    ];
+
+    // Salarios No Registrado (2016-12 a 2026-10): [periodo, v_m, v_ia, indice]
+    const WAGES_NOREG = [
+      ["2016-12",2.45,null,103.2],["2017-01",-1.16,null,102.0],["2017-02",2.88,null,104.94],["2017-03",4.9,null,110.08],
+      ["2017-04",4.11,null,114.61],["2017-05",1.03,null,115.79],["2017-06",0.4,null,116.24],["2017-07",3.87,null,120.74],
+      ["2017-08",4.41,null,126.06],["2017-09",1.3,null,127.7],["2017-10",0.62,28.5,128.5],["2017-11",2.69,31.0,131.95],
+      ["2017-12",2.85,31.51,135.71],["2018-01",0.63,33.89,136.57],["2018-02",1.18,31.68,138.19],["2018-03",1.82,27.81,140.7],
+      ["2018-04",2.34,25.64,144.0],["2018-05",-0.88,23.27,142.73],["2018-06",-1.2,21.32,141.02],["2018-07",2.88,20.16,145.09],
+      ["2018-08",2.57,18.04,148.81],["2018-09",3.5,20.61,154.02],["2018-10",1.69,21.89,156.63],["2018-11",5.3,24.99,164.93],
+      ["2018-12",4.66,27.19,172.61],["2019-01",2.63,29.71,177.16],["2019-02",2.58,31.5,181.72],["2019-03",2.68,32.62,186.59],
+      ["2019-04",1.21,31.14,188.85],["2019-05",-0.22,32.03,188.44],["2019-06",0.18,33.86,188.78],["2019-07",3.55,34.74,195.49],
+      ["2019-08",2.58,34.74,200.52],["2019-09",1.36,31.96,203.25],["2019-10",2.09,32.48,207.5],["2019-11",2.27,28.67,212.21],
+      ["2019-12",5.34,29.51,223.54],["2020-01",4.12,31.39,232.76],["2020-02",3.2,32.19,240.22],["2020-03",3.46,33.2,248.53],
+      ["2020-04",0.68,32.5,250.23],["2020-05",-0.5,32.12,248.98],["2020-06",1.52,33.88,252.74],["2020-07",4.24,34.78,263.49],
+      ["2020-08",3.73,36.3,273.32],["2020-09",2.33,37.61,279.69],["2020-10",2.16,37.71,285.74],["2020-11",7.43,44.64,306.96],
+      ["2020-12",1.24,39.02,310.78],["2021-01",2.46,36.8,318.42],["2021-02",2.83,36.3,327.43],["2021-03",4.25,37.34,341.36],
+      ["2021-04",1.46,38.41,346.34],["2021-05",0.9,40.36,349.47],["2021-06",1.16,39.88,353.54],["2021-07",2.4,37.4,362.03],
+      ["2021-08",2.54,35.82,371.24],["2021-09",0.84,33.84,374.34],["2021-10",5.65,38.42,395.51],["2021-11",4.34,34.44,412.7],
+      ["2021-12",5.84,40.55,436.8],["2022-01",2.54,40.67,447.94],["2022-02",2.16,39.76,457.61],["2022-03",5.63,41.6,483.35],
+      ["2022-04",7.06,49.41,517.48],["2022-05",3.23,52.84,534.17],["2022-06",4.59,58.03,558.71],["2022-07",2.97,58.91,575.31],
+      ["2022-08",5.41,63.36,606.44],["2022-09",7.96,74.9,654.74],["2022-10",3.13,70.72,675.21],["2022-11",6.44,74.14,718.67],
+      ["2022-12",0.54,65.42,722.55],["2023-01",6.73,72.17,771.21],["2023-02",7.09,80.48,825.87],["2023-03",6.08,81.24,876.04],
+      ["2023-04",4.84,77.5,918.51],["2023-05",3.19,77.44,947.84],["2023-06",7.49,82.36,1018.88],["2023-07",7.01,89.52,1090.31],
+      ["2023-08",8.54,95.14,1183.42],["2023-09",7.45,94.22,1271.63],["2023-10",4.91,97.57,1334.03],["2023-11",8.34,101.11,1445.34],
+      ["2023-12",7.63,115.3,1555.65],["2024-01",11.24,124.38,1730.47],["2024-02",5.72,121.51,1829.42],["2024-03",9.74,129.18,2007.72],
+      ["2024-04",7.77,135.57,2163.76],["2024-05",11.81,155.24,2419.24],["2024-06",9.21,159.32,2642.13],["2024-07",15.08,178.86,3040.48],
+      ["2024-08",10.58,184.1,3362.05],["2024-09",10.35,191.76,3710.18],["2024-10",7.66,199.42,3994.36],["2024-11",8.14,198.87,4319.74],
+      ["2024-12",6.84,196.66,4615.04],["2025-01",8.58,189.57,5010.83],["2025-02",7.93,195.62,5408.11],["2025-03",5.11,183.12,5684.22],
+      ["2025-04",7.68,182.89,6121.0],["2025-05",5.56,167.09,6461.52],["2025-06",8.89,166.31,7036.25],["2025-07",3.58,139.7,7287.87],
+      ["2025-08",6.04,129.85,7727.8],["2025-09",5.73,120.22,8170.41],["2025-10",4.24,113.22,8516.86],["2025-11",1.69,100.48,8660.37],
+      ["2025-12",0.14,87.91,8672.31],["2026-01",4.37,80.63,9050.9],["2026-02",4.62,75.1,9469.49],["2026-03",4.72,74.44,9916.02],
+      ["2026-04",4.69,69.59,10380.8],["2026-05",3.49,66.27,10743.56],["2026-06",4.43,59.46,11220.02],["2026-07",3.89,59.94,11656.04],
+      ["2026-08",3.0,55.36,12005.54],["2026-09",-0.79,45.77,11910.13],["2026-10",-0.18,39.59,11888.9]
+    ];
+
+    // Canastas GBA (2016-12 a 2026-11): [periodo, cbt_ae, cbt_h2, cba_ae, cba_h2]
+    const BASKETS = [
+      ["2016-12",4257.55,13155.83,1766.62,5458.86],["2017-01",4311.85,13323.62,1789.15,5528.47],["2017-02",4425.08,13673.5,1821.02,5626.95],
+      ["2017-03",4560.04,14090.52,1876.56,5798.57],["2017-04",4692.9,14501.06,1915.47,5918.8],["2017-05",4746.24,14665.88,1937.24,5986.07],
+      ["2017-06",4793.23,14811.08,1956.42,6045.34],["2017-07",4862.37,15024.72,1984.64,6132.54],["2017-08",4933.63,15244.92,2021.98,6247.92],
+      ["2017-09",5000.51,15451.58,2049.39,6332.62],["2017-10",5073.32,15676.56,2079.23,6424.82],["2017-11",5187.05,16027.98,2125.84,6568.85],
+      ["2017-12",5397.23,16677.44,2150.29,6644.4],["2018-01",5493.15,16973.83,2197.26,6789.53],["2018-02",5675.69,17537.88,2261.23,6987.2],
+      ["2018-03",5782.29,17867.28,2294.56,7090.19],["2018-04",5908.76,18258.07,2308.11,7132.06],["2018-05",6095.0,18833.55,2418.65,7473.63],
+      ["2018-06",6343.62,19601.79,2537.45,7840.72],["2018-07",6515.88,20134.07,2627.37,8118.57],["2018-08",6753.7,20868.93,2701.48,8347.57],
+      ["2018-09",7300.38,22558.17,2931.88,9059.51],["2018-10",7845.04,24241.17,3150.62,9735.42],["2018-11",8157.29,25206.03,3276.02,10122.9],
+      ["2018-12",8250.42,25493.8,3300.17,10197.53],["2019-01",8557.58,26442.92,3423.03,10577.16],["2019-02",8922.47,27570.43,3597.77,11117.11],
+      ["2019-03",9304.51,28750.94,3767.01,11640.06],["2019-04",9544.87,29493.65,3833.28,11844.84],["2019-05",9818.07,30337.84,3911.58,12086.78],
+      ["2019-06",10080.39,31148.41,4016.09,12409.72],["2019-07",10334.77,31934.44,4133.91,12773.78],["2019-08",10683.89,33013.22,4290.72,13258.32],
+      ["2019-09",11257.2,34784.75,4502.88,13913.9],["2019-10",11536.46,35647.66,4596.2,14202.26],["2019-11",12166.99,37596.0,4886.34,15098.79],
+      ["2019-12",12608.52,38960.33,5043.41,15584.14],["2020-01",13065.7,40373.01,5332.94,16478.78],["2020-02",13200.54,40789.67,5432.32,16785.87],
+      ["2020-03",13590.57,41994.86,5615.94,17353.25],["2020-04",13784.46,42593.98,5791.79,17896.63],["2020-05",13941.87,43080.38,5785.01,17875.68],
+      ["2020-06",14178.22,43810.7,5834.66,18029.1],["2020-07",14408.17,44521.25,5929.29,18321.51],["2020-08",14717.69,45477.66,6081.69,18792.42],
+      ["2020-09",15280.25,47215.97,6288.17,19430.45],["2020-10",16152.62,49911.6,6702.33,20710.2],["2020-11",16755.86,51775.61,6981.61,21573.17],
+      ["2020-12",17542.89,54207.53,7340.12,22680.97],["2021-01",18271.47,56458.84,7677.09,23722.21],["2021-02",18769.41,57997.48,7953.14,24575.2],
+      ["2021-03",19700.22,60873.68,8312.33,25685.1],["2021-04",20374.61,62957.54,8633.31,26676.93],["2021-05",20855.99,64445.01,8874.89,27423.41],
+      ["2021-06",21517.26,66488.33,9195.41,28413.82],["2021-07",21869.47,67576.66,9386.04,29002.86],["2021-08",22122.66,68359.02,9454.13,29213.26],
+      ["2021-09",22826.04,70532.46,9713.21,30013.82],["2021-10",23419.19,72365.3,10008.2,30925.34],["2021-11",23921.62,73917.81,10266.79,31724.38],
+      ["2021-12",24642.76,76146.13,10667.86,32963.69],["2022-01",25444.81,78624.46,11111.27,34333.82],["2022-02",27122.1,83807.29,12108.08,37413.97],
+      ["2022-03",29026.01,89690.37,12900.45,39862.39],["2022-04",30828.6,95260.37,13762.77,42526.96],["2022-05",32257.88,99676.85,14400.84,44498.6],
+      ["2022-06",33727.12,104216.8,15056.75,46525.36],["2022-07",36018.63,111297.57,16008.28,49465.59],["2022-08",38756.29,119756.94,17148.8,52989.79],
+      ["2022-09",41493.24,128214.11,18359.84,56731.91],["2022-10",45222.57,139737.74,20098.92,62105.66],["2022-11",47232.32,145947.87,20715.93,64012.22],
+      ["2022-12",49357.7,152515.29,21743.48,67187.35],["2023-01",52925.14,163538.68,23315.04,72043.47],["2023-02",57301.9,177062.87,26046.32,80483.13],
+      ["2023-03",61886.1,191228.05,28388.12,87719.29],["2023-04",65812.52,203360.69,30468.76,94148.47],["2023-05",70522.91,217915.79,32055.87,99052.64],
+      ["2023-06",75219.04,232426.83,33730.51,104227.28],["2023-07",80570.23,248962.01,36130.15,111642.16],["2023-08",92131.7,284686.95,42262.25,130590.35],
+      ["2023-09",103372.83,319422.04,47857.79,147880.57],["2023-10",111746.1,345295.45,51974.93,160602.53],["2023-11",126361.27,390456.32,59886.86,185050.4],
+      ["2023-12",160452.53,495798.32,77889.58,240678.8],["2024-01",193146.66,596823.18,92414.67,285561.33],["2024-02",223592.74,690901.57,104482.59,322851.2],
+      ["2024-03",250286.44,773385.1,115873.35,358048.65],["2024-04",268012.36,828158.19,120726.29,373044.24],["2024-05",275518.08,851350.87,125235.49,386977.66],
+      ["2024-06",282578.89,873168.77,127287.79,393319.27],["2024-07",291471.73,900647.65,131293.57,405697.13],["2024-08",304170.44,939886.66,136399.3,421473.84],
+      ["2024-09",312174.7,964619.82,138744.31,428719.92],["2024-10",319283.6,986586.32,140653.57,434619.53],["2024-11",324099.1,1001466.22,142148.73,439239.58],
+      ["2024-12",331532.43,1024435.21,145408.96,449313.69],["2025-01",334535.8,1033715.62,146726.23,453384.05],["2025-02",342370.04,1057923.42,151491.17,468107.72],
+      ["2025-03",356073.46,1100266.99,160393.45,495615.76],["2025-04",359243.83,1110063.43,162553.77,502291.15],["2025-05",359425.13,1110623.65,161903.21,500280.92],
+      ["2025-06",365177.35,1128398.01,163756.66,506008.08],["2025-07",371958.87,1149352.91,166797.7,515404.89],["2025-08",375656.97,1160780.04,168456.04,520529.16],
+      ["2025-09",380858.27,1176852.05,170788.46,527736.34],["2025-10",392815.15,1213798.81,176150.29,544304.4],["2025-11",406902.6,1257329.03,183289.46,566364.43],
+      ["2025-12",423531.8,1308713.26,190780.09,589510.48],["2026-01",440226.19,1360298.93,201938.62,623990.34],["2026-02",452320.98,1397671.83,208442.85,644088.41],
+      ["2026-03",464227.77,1434463.81,212948.52,658010.93],["2026-04",475653.04,1469767.89,215227.62,665053.35],["2026-05",485029.58,1498741.4,220467.99,681246.09],
+      ["2026-06",495622.3,1531472.91,223253.29,689852.67],["2026-07",506380.55,1564715.9,229131.47,708016.24],["2026-08",519578.43,1605497.35,235103.36,726469.38],
+      ["2026-09",528318.67,1632504.69,239058.22,738689.9],["2026-10",546925.7,1690000.41,246362.93,761261.45],["2026-11",549232.52,1697128.49,245193.09,757646.65]
+    ];
+
+    // EMAE Nivel General (2016-01 a 2026-10): [periodo, v_ia, v_m, indice_desest]
+    const EMAE = [
+      ["2016-01",0.56,0.7,147.94],["2016-02",1.21,-0.73,146.86],["2016-03",0.45,-0.6,145.97],["2016-04",-2.69,-0.81,144.78],
+      ["2016-05",-3.18,-0.25,144.43],["2016-06",-5.69,0.03,144.47],["2016-07",-5.34,0.09,144.6],["2016-08",-1.91,0.6,145.47],
+      ["2016-09",-2.66,-0.21,145.16],["2016-10",-4.02,-0.04,145.11],["2016-11",-0.85,0.37,145.64],["2016-12",0.46,1.04,147.15],
+      ["2017-01",1.4,-0.18,146.89],["2017-02",-1.54,-0.07,146.78],["2017-03",1.69,0.76,147.89],["2017-04",-0.85,-0.14,147.69],
+      ["2017-05",2.98,0.6,148.57],["2017-06",4.8,1.21,150.36],["2017-07",4.57,0.05,150.43],["2017-08",3.88,-0.06,150.35],
+      ["2017-09",3.08,0.61,151.27],["2017-10",5.84,0.18,151.55],["2017-11",4.82,0.75,152.68],["2017-12",2.94,-0.2,152.37],
+      ["2018-01",4.47,-1.03,150.79],["2018-02",5.04,0.91,152.17],["2018-03",2.12,-0.29,151.72],["2018-04",-0.28,-3.31,146.71],
+      ["2018-05",-5.24,-1.43,144.61],["2018-06",-6.15,-0.89,143.33],["2018-07",-2.89,0.09,143.46],["2018-08",-1.67,2.27,146.72],
+      ["2018-09",-5.9,-2.49,143.07],["2018-10",-4.38,0.31,143.51],["2018-11",-7.46,-1.24,141.74],["2018-12",-7.18,0.16,141.97],
+      ["2019-01",-5.75,-0.46,141.31],["2019-02",-4.72,1.68,143.69],["2019-03",-6.99,-0.95,142.32],["2019-04",-1.06,0.05,142.39],
+      ["2019-05",2.86,1.87,145.06],["2019-06",-0.18,-0.69,144.06],["2019-07",0.56,1.18,145.76],["2019-08",-3.74,-0.56,144.95],
+      ["2019-09",-2.08,-3.11,140.45],["2019-10",-0.84,2.43,143.86],["2019-11",-2.01,-2.02,140.95],["2019-12",-0.36,-0.7,139.97],
+      ["2020-01",-0.48,0.77,141.05],["2020-02",-2.49,-0.98,139.67],["2020-03",-11.56,-10.0,125.7],["2020-04",-24.43,-15.62,106.07],
+      ["2020-05",-20.17,10.59,117.3],["2020-06",-12.16,5.89,124.21],["2020-07",-13.16,1.75,126.39],["2020-08",-11.39,1.93,128.83],
+      ["2020-09",-5.71,1.38,130.6],["2020-10",-7.27,2.27,133.57],["2020-11",-4.14,0.9,134.77],["2020-12",-1.41,1.55,136.86],
+      ["2021-01",-1.77,2.23,139.92],["2021-02",-2.12,-1.12,138.35],["2021-03",13.84,1.67,140.66],["2021-04",30.0,-0.81,139.52],
+      ["2021-05",15.37,-0.53,138.79],["2021-06",12.42,1.88,141.4],["2021-07",11.74,0.15,141.61],["2021-08",12.61,1.09,143.16],
+      ["2021-09",11.1,0.72,144.18],["2021-10",6.22,-0.5,143.47],["2021-11",8.85,1.39,145.46],["2021-12",9.99,2.99,149.81],
+      ["2022-01",6.17,-0.89,148.48],["2022-02",9.2,1.54,150.77],["2022-03",5.46,-0.39,150.19],["2022-04",7.05,1.42,152.33],
+      ["2022-05",8.94,-0.28,151.9],["2022-06",8.37,1.56,154.26],["2022-07",7.03,-0.94,152.8],["2022-08",7.44,-0.76,151.64],
+      ["2022-09",5.58,-0.51,150.86],["2022-10",5.05,-1.17,149.1],["2022-11",2.98,-0.64,148.15],["2022-12",-0.71,0.29,148.59],
+      ["2023-01",2.43,0.75,149.7],["2023-02",-0.42,0.29,150.13],["2023-03",0.74,0.43,150.77],["2023-04",-4.82,-2.18,147.49],
+      ["2023-05",-6.61,-1.45,145.35],["2023-06",-5.49,0.39,145.92],["2023-07",-1.47,2.1,148.99],["2023-08",0.3,0.8,150.18],
+      ["2023-09",-0.51,-0.25,149.81],["2023-10",0.65,-1.27,147.91],["2023-11",-1.12,-1.05,146.35],["2023-12",-4.68,-2.29,143.0],
+      ["2024-01",-3.96,0.15,143.21],["2024-02",-2.77,0.44,143.83],["2024-03",-8.17,-1.22,142.08],["2024-04",-1.87,-0.85,140.87],
+      ["2024-05",1.92,1.37,142.8],["2024-06",-3.43,0.25,143.16],["2024-07",-0.37,3.12,147.63],["2024-08",-3.05,0.5,148.36],
+      ["2024-09",-2.44,-0.25,147.99],["2024-10",0.4,0.82,149.21],["2024-11",1.24,1.04,150.76],["2024-12",6.7,0.43,151.41],
+      ["2025-01",6.64,0.19,151.71],["2025-02",5.95,1.1,153.37],["2025-03",5.77,-2.73,149.18],["2025-04",7.93,1.9,152.02],
+      ["2025-05",5.3,0.0,152.02],["2025-06",6.4,-0.84,150.74],["2025-07",2.75,0.89,152.08],["2025-08",2.1,0.69,153.13],
+      ["2025-09",4.77,0.22,153.48],["2025-10",3.19,-0.03,153.43],["2025-11",-0.14,-0.42,152.79],["2025-12",3.48,2.0,155.86],
+      ["2026-01",1.97,0.14,156.08],["2026-02",-1.45,-2.27,152.53],["2026-03",6.45,2.62,156.53],["2026-04",2.09,-1.64,153.96],
+      ["2026-05",0.66,-0.6,153.04],["2026-06",3.09,0.44,153.71],["2026-07",-1.3,-2.06,150.55],["2026-08",-1.5,0.14,150.76],
+      ["2026-09",-1.1,0.96,152.21],["2026-10",-1.84,-0.04,152.15]
+    ];
+
+    // IPI Manufacturero (2016-01 a 2026-10): [periodo, v_ia]
+    const IPI_MANUF = [
+      ["2016-01",null],["2016-02",null],["2016-03",null],["2016-04",null],["2016-05",null],["2016-06",null],["2016-07",null],["2016-08",null],
+      ["2016-09",null],["2016-10",null],["2016-11",null],["2016-12",null],["2017-01",-1.13],["2017-02",-7.96],["2017-03",-0.78],["2017-04",-3.79],
+      ["2017-05",3.94],["2017-06",7.61],["2017-07",6.91],["2017-08",6.94],["2017-09",3.66],["2017-10",7.18],["2017-11",5.0],["2017-12",1.87],
+      ["2018-01",4.12],["2018-02",6.43],["2018-03",1.57],["2018-04",3.96],["2018-05",-1.06],["2018-06",-8.02],["2018-07",-6.45],["2018-08",-6.14],
+      ["2018-09",-12.59],["2018-10",-8.37],["2018-11",-13.96],["2018-12",-14.84],["2019-01",-11.17],["2019-02",-8.41],["2019-03",-14.11],["2019-04",-8.87],
+      ["2019-05",-6.91],["2019-06",-7.17],["2019-07",-1.72],["2019-08",-6.39],["2019-09",-4.99],["2019-10",-1.81],["2019-11",-4.33],["2019-12",1.44],
+      ["2020-01",-0.07],["2020-02",-0.66],["2020-03",-16.52],["2020-04",-33.23],["2020-05",-26.16],["2020-06",-6.24],["2020-07",-6.55],["2020-08",-7.18],
+      ["2020-09",3.7],["2020-10",-2.83],["2020-11",4.45],["2020-12",5.59],["2021-01",4.49],["2021-02",1.69],["2021-03",33.18],["2021-04",56.18],
+      ["2021-05",30.29],["2021-06",19.42],["2021-07",12.55],["2021-08",14.04],["2021-09",9.77],["2021-10",4.08],["2021-11",9.83],["2021-12",10.42],
+      ["2022-01",-1.18],["2022-02",8.46],["2022-03",3.36],["2022-04",4.45],["2022-05",11.73],["2022-06",7.11],["2022-07",5.18],["2022-08",7.29],
+      ["2022-09",3.84],["2022-10",2.99],["2022-11",0.41],["2022-12",-3.12],["2023-01",6.25],["2023-02",-1.61],["2023-03",3.34],["2023-04",1.71],
+      ["2023-05",1.02],["2023-06",-2.52],["2023-07",-3.96],["2023-08",-3.04],["2023-09",-3.1],["2023-10",-0.68],["2023-11",-4.9],["2023-12",-12.93],
+      ["2024-01",-12.25],["2024-02",-9.77],["2024-03",-21.43],["2024-04",-16.54],["2024-05",-15.01],["2024-06",-20.24],["2024-07",-5.51],["2024-08",-6.96],
+      ["2024-09",-6.27],["2024-10",-2.03],["2024-11",-1.71],["2024-12",8.68],["2025-01",7.37],["2025-02",5.88],["2025-03",5.06],["2025-04",8.97],
+      ["2025-05",6.05],["2025-06",9.46],["2025-07",-0.9],["2025-08",-4.44],["2025-09",-0.46],["2025-10",-2.97],["2025-11",-8.95],["2025-12",-4.26],
+      ["2026-01",-3.93],["2026-02",-8.76],["2026-03",5.01],["2026-04",-2.47],["2026-05",-5.74],["2026-06",1.99],["2026-07",-4.98],["2026-08",-3.06],
+      ["2026-09",-1.63],["2026-10",-2.69]
+    ];
+
+    // IPI Minero (2017-01 a 2026-10): [periodo, v_ia]
+    const IPI_MINERO = [
+      ["2017-01",null],["2017-02",null],["2017-03",null],["2017-04",null],["2017-05",null],["2017-06",null],["2017-07",null],["2017-08",null],
+      ["2017-09",null],["2017-10",null],["2017-11",null],["2017-12",null],["2018-01",3.45],["2018-02",8.09],["2018-03",7.05],["2018-04",4.26],
+      ["2018-05",3.2],["2018-06",4.01],["2018-07",0.48],["2018-08",0.9],["2018-09",7.88],["2018-10",0.07],["2018-11",7.16],["2018-12",7.48],
+      ["2019-01",5.21],["2019-02",1.9],["2019-03",3.59],["2019-04",9.04],["2019-05",3.75],["2019-06",-2.85],["2019-07",5.46],["2019-08",6.45],
+      ["2019-09",3.79],["2019-10",3.62],["2019-11",-1.12],["2019-12",-4.58],["2020-01",-2.45],["2020-02",-2.02],["2020-03",-11.65],["2020-04",-31.46],
+      ["2020-05",-31.01],["2020-06",-19.86],["2020-07",-24.6],["2020-08",-25.26],["2020-09",-21.09],["2020-10",-16.9],["2020-11",-14.63],["2020-12",-13.52],
+      ["2021-01",-14.08],["2021-02",-10.2],["2021-03",-2.19],["2021-04",25.7],["2021-05",29.09],["2021-06",19.23],["2021-07",22.05],["2021-08",22.24],
+      ["2021-09",23.55],["2021-10",13.42],["2021-11",19.31],["2021-12",19.4],["2022-01",14.7],["2022-02",12.66],["2022-03",15.88],["2022-04",15.01],
+      ["2022-05",16.3],["2022-06",12.45],["2022-07",10.99],["2022-08",15.94],["2022-09",9.9],["2022-10",14.97],["2022-11",7.26],["2022-12",10.64],
+      ["2023-01",15.08],["2023-02",13.93],["2023-03",11.34],["2023-04",8.72],["2023-05",8.63],["2023-06",11.43],["2023-07",10.84],["2023-08",8.74],
+      ["2023-09",9.37],["2023-10",7.09],["2023-11",7.95],["2023-12",10.13],["2024-01",10.61],["2024-02",13.81],["2024-03",5.37],["2024-04",10.14],
+      ["2024-05",8.79],["2024-06",3.44],["2024-07",4.84],["2024-08",2.21],["2024-09",4.7],["2024-10",4.71],["2024-11",4.15],["2024-12",0.34],
+      ["2025-01",2.87],["2025-02",1.36],["2025-03",2.18],["2025-04",1.29],["2025-05",0.22],["2025-06",6.78],["2025-07",7.8],["2025-08",4.0],
+      ["2025-09",2.04],["2025-10",4.19],["2025-11",2.23],["2025-12",5.06],["2026-01",5.74],["2026-02",3.56],["2026-03",10.88],["2026-04",9.65],
+      ["2026-05",9.42],["2026-06",11.52],["2026-07",3.68],["2026-08",8.24],["2026-09",6.9],["2026-10",8.82]
+    ];
+
+    // ICC Costo de la Construcción GBA (2016-01 a 2026-11): [periodo, v_m, v_ia, provisorio]
+    const ICC = [
+      ["2016-01",2.7,null,0],["2016-02",2.0,null,0],["2016-03",1.3,null,0],["2016-04",10.9,null,0],["2016-05",2.2,null,0],["2016-06",0.9,null,0],
+      ["2016-07",0.8,null,0],["2016-08",0.3,null,0],["2016-09",0.7,null,0],["2016-10",5.7,null,0],["2016-11",1.5,36.2,0],["2016-12",0.8,33.6,0],
+      ["2017-01",2.7,33.6,0],["2017-02",1.7,33.2,0],["2017-03",1.1,32.9,0],["2017-04",5.5,26.5,0],["2017-05",1.1,25.2,0],["2017-06",1.1,25.3,0],
+      ["2017-07",5.9,31.7,0],["2017-08",1.3,32.9,0],["2017-09",0.8,33.1,0],["2017-10",0.8,26.9,0],["2017-11",0.4,25.5,0],["2017-12",1.4,26.4,0],
+      ["2018-01",1.1,24.4,0],["2018-02",2.4,25.3,0],["2018-03",1.6,25.9,0],["2018-04",5.7,26.2,0],["2018-05",2.8,28.2,0],["2018-06",2.5,30.1,0],
+      ["2018-07",1.7,24.9,0],["2018-08",3.7,27.9,0],["2018-09",7.5,36.4,0],["2018-10",2.2,38.4,0],["2018-11",3.5,42.7,0],["2018-12",3.3,45.3,0],
+      ["2019-01",1.1,45.3,0],["2019-02",1.3,43.7,0],["2019-03",3.5,46.4,0],["2019-04",6.2,47.1,0],["2019-05",3.4,48.0,0],["2019-06",1.6,46.7,0],
+      ["2019-07",2.7,48.1,0],["2019-08",7.4,53.4,0],["2019-09",2.4,46.1,0],["2019-10",4.6,49.5,0],["2019-11",5.0,51.6,0],["2019-12",2.9,51.1,0],
+      ["2020-01",5.9,58.2,0],["2020-02",4.2,62.8,0],["2020-03",0.0,57.4,0],["2020-04",-1.2,46.4,0],["2020-05",-0.4,41.0,0],["2020-06",1.1,40.3,0],
+      ["2020-07",2.2,39.7,0],["2020-08",2.5,33.3,0],["2020-09",2.9,34.0,0],["2020-10",3.5,32.5,0],["2020-11",13.4,43.1,0],["2020-12",3.3,43.7,0],
+      ["2021-01",2.9,39.6,0],["2021-02",5.2,40.9,0],["2021-03",2.4,44.3,0],["2021-04",6.9,56.0,0],["2021-05",2.7,60.9,0],["2021-06",2.0,62.4,0],
+      ["2021-07",5.4,67.5,0],["2021-08",2.0,66.6,0],["2021-09",3.2,67.0,0],["2021-10",4.2,68.2,0],["2021-11",2.1,51.5,0],["2021-12",1.6,48.9,0],
+      ["2022-01",3.2,49.4,0],["2022-02",3.8,47.4,0],["2022-03",5.0,51.1,0],["2022-04",2.3,44.6,0],["2022-05",6.6,50.1,0],["2022-06",6.6,56.8,0],
+      ["2022-07",6.9,59.0,0],["2022-08",7.5,67.6,0],["2022-09",7.4,74.5,0],["2022-10",7.3,79.7,0],["2022-11",6.7,87.8,0],["2022-12",4.3,92.9,0],
+      ["2023-01",6.7,99.4,0],["2023-02",6.0,103.6,0],["2023-03",4.7,103.1,0],["2023-04",8.1,114.6,0],["2023-05",7.8,116.9,0],["2023-06",5.8,115.3,0],
+      ["2023-07",8.4,118.3,0],["2023-08",14.8,133.1,0],["2023-09",14.7,148.8,0],["2023-10",7.1,148.4,0],["2023-11",11.5,159.6,0],["2023-12",30.6,225.2,0],
+      ["2024-01",15.6,252.4,0],["2024-02",6.5,253.9,0],["2024-03",8.1,265.4,0],["2024-04",4.8,254.2,0],["2024-05",10.8,264.2,0],["2024-06",3.2,255.1,0],
+      ["2024-07",1.8,233.7,0],["2024-08",1.7,195.5,0],["2024-09",4.7,169.9,0],["2024-10",1.2,154.9,0],["2024-11",1.0,130.7,0],["2024-12",8.6,91.9,0],
+      ["2025-01",0.9,67.4,0],["2025-02",2.2,60.7,0],["2025-03",0.6,49.4,0],["2025-04",0.5,43.3,0],["2025-05",3.5,33.8,0],["2025-06",1.0,31.0,0],
+      ["2025-07",1.9,31.0,0],["2025-08",1.7,31.1,0],["2025-09",3.0,29.0,0],["2025-10",1.7,29.7,0],["2025-11",2.7,31.9,0],["2025-12",1.5,23.2,0],
+      ["2026-01",2.5,25.2,0],["2026-02",2.0,24.9,0],["2026-03",1.9,26.7,0],["2026-04",3.9,31.0,0],["2026-05",2.8,30.1,0],["2026-06",2.5,32.0,1],
+      ["2026-07",2.2,32.5,1],["2026-08",2.7,33.8,1],["2026-09",1.4,31.6,1],["2026-10",1.7,31.7,1],["2026-11",2.1,30.9,1]
+    ];
+
+    // Mercado de Trabajo EPH (2016 T2 a 2026 T3): [periodo, act, emp, desoc, suboc, formal, informal, prov]
+    const LABOR = [
+      ["2016 T2",46.0,41.7,9.3,11.2,null,null,0],["2016 T3",46.0,42.1,8.5,10.2,null,null,0],["2016 T4",45.3,41.9,7.6,10.3,null,null,0],
+      ["2017 T1",45.5,41.3,9.2,9.9,null,null,0],["2017 T2",45.4,41.5,8.7,11.0,null,null,0],["2017 T3",46.3,42.4,8.3,10.8,null,null,0],["2017 T4",46.4,43.0,7.2,10.2,null,null,0],
+      ["2018 T1",46.7,42.4,9.1,9.8,null,null,0],["2018 T2",46.4,41.9,9.6,11.2,null,null,0],["2018 T3",46.7,42.5,9.0,11.8,null,null,0],["2018 T4",46.5,42.2,9.1,12.0,null,null,0],
+      ["2019 T1",47.0,42.3,10.1,11.8,null,null,0],["2019 T2",47.7,42.6,10.6,13.1,null,null,0],["2019 T3",47.2,42.6,9.7,12.8,null,null,0],["2019 T4",47.2,43.0,8.9,13.1,null,null,0],
+      ["2020 T1",47.1,42.2,10.4,11.7,null,null,0],["2020 T2",38.4,33.4,13.1,9.6,null,null,0],["2020 T3",42.3,37.4,11.7,13.4,null,null,0],["2020 T4",45.0,40.1,11.0,15.1,null,null,0],
+      ["2021 T1",46.3,41.6,10.2,11.9,null,null,0],["2021 T2",45.9,41.5,9.6,12.4,null,null,0],["2021 T3",46.7,42.9,8.2,12.2,null,null,0],["2021 T4",46.9,43.6,7.0,12.1,null,null,0],
+      ["2022 T1",46.5,43.3,7.0,10.0,null,null,0],["2022 T2",47.9,44.6,6.9,11.1,null,null,0],["2022 T3",47.6,44.2,7.1,11.0,null,null,0],["2022 T4",47.6,44.6,6.3,10.9,null,null,0],
+      ["2023 T1",48.3,45.0,6.9,9.4,null,null,0],["2023 T2",47.6,44.6,6.2,10.6,null,null,0],["2023 T3",48.2,45.5,5.7,10.3,null,null,0],["2023 T4",48.6,45.8,5.7,10.5,26.7,18.9,0],
+      ["2024 T1",48.0,44.3,7.7,10.2,26.2,18.1,0],["2024 T2",48.5,44.8,7.6,11.8,26.1,18.6,0],["2024 T3",48.3,45.0,6.9,11.4,25.8,19.1,0],["2024 T4",48.8,45.7,6.4,11.3,26.4,19.2,0],
+      ["2025 T1",48.2,44.4,7.9,10.0,25.7,18.7,0],["2025 T2",48.1,44.5,7.6,11.6,25.2,19.2,0],["2025 T3",48.6,45.4,6.6,10.9,25.7,19.7,0],["2025 T4",48.6,45.0,7.5,11.3,25.6,19.3,0],
+      ["2026 T1",48.6,44.8,7.8,11.1,24.9,19.8,0],["2026 T2",48.9,45.0,7.9,11.5,24.7,20.2,0],["2026 T3",48.6,44.6,8.3,11.5,24.9,19.7,1]
+    ];
+
+    // Pobreza e Indigencia EPH (2016 S2 a 2026 S1): [periodo, pob_p, ind_p, pob_h, ind_h, prov]
+    const POVERTY = [
+      ["2016 S2",30.3,6.1,21.5,4.5,0],["2017 S1",28.6,6.2,20.4,4.5,0],["2017 S2",25.7,4.8,17.9,3.5,0],
+      ["2018 S1",27.3,4.9,19.6,3.8,0],["2018 S2",32.0,6.7,23.4,4.8,0],["2019 S1",35.4,7.7,25.4,5.5,0],
+      ["2019 S2",35.5,8.0,25.9,5.7,0],["2020 S1",40.9,10.5,30.4,8.1,0],["2020 S2",42.0,10.5,31.6,7.8,0],
+      ["2021 S1",40.6,10.7,31.2,8.2,0],["2021 S2",37.3,8.2,27.9,6.1,0],["2022 S1",36.5,8.8,27.7,6.8,0],
+      ["2022 S2",39.2,8.1,29.6,6.2,0],["2023 S1",40.1,9.3,29.6,6.8,0],["2023 S2",41.7,11.9,31.8,8.7,0],
+      ["2024 S1",52.9,18.1,42.5,13.6,0],["2024 S2",38.1,8.2,28.6,6.4,0],["2025 S1",31.6,6.9,24.1,5.6,0],
+      ["2025 S2",28.2,6.3,21.0,4.8,0],["2026 S1",32.3,7.5,24.4,5.6,1]
+    ];
+
+    // Comercio Exterior anual (2016 a 2026 ene-nov): [anio, expo_musd, impo_musd, expo_kt, impo_kt, expo_conf_filas]
+    const TRADE_ANNUAL = [
+      ["2016",57909.1,55852.07,108318.5,35353.2,0],
+      ["2017",58644.73,66938.08,104727.2,40028.1,0],
+      ["2018",61781.53,65482.81,97456.2,43783.0,11611],
+      ["2019",65115.33,49125.03,127508.5,32030.3,11857],
+      ["2020",54883.82,42355.64,116664.9,31760.6,11261],
+      ["2021",77934.31,63183.75,128532.9,40814.1,11292],
+      ["2022",88702.88,81740.38,125980.5,38895.3,11195],
+      ["2023",66955.65,73816.23,86747.5,39455.2,10888],
+      ["2024",79703.21,60775.57,126856.5,31455.6,11260],
+      ["2025",87111.2,75791.12,144951.1,32809.0,11244],
+      ["2026*",96586.48,68710.1,149479.5,32016.8,10507]
+    ];
+
+    const TRADE_COUNTRIES_2026 = {
+      expo: [
+        ["Brasil",12077.55],["Indeterminado (Cont.)",12068.9],["Estados Unidos",9289.63],["China",8735.78],["Chile",6274.36],
+        ["India",5082.35],["Viet Nam",3410.45],["Perú",2838.9],["Suiza",2471.56],["Países Bajos",2004.54]
+      ],
+      impo: [
+        ["China",16431.23],["Brasil",14741.54],["Estados Unidos",6121.17],["Paraguay",4168.26],["Alemania",2846.36],
+        ["Tailandia",1827.39],["Indeterminado (Cont.)",1541.44],["Italia",1468.79],["Japón",1352.93],["México",1233.48]
+      ]
+    };
+
+    const TRADE_CATS_2026 = {
+      expo: [
+        ["MOA (Agropec.)",28019.29],["MOI (Indust.)",23614.87],["Prod. Primarios",21081.28],["Comb. y Energía",13630.01],["Confidencial",10241.03]
+      ],
+      impo: [
+        ["Bienes Intermedios",23932.77],["Bienes de Capital",13275.67],["Piezas y Accesorios",11847.16],["Bienes de Consumo",10372.56],
+        ["Vehículos Pasajeros",4735.67],["Comb. y Lubricantes",3328.55],["Resto",1217.72]
+      ]
+    };
+
+    // =========================================================================
+    // ESTADO Y UTILIDADES
+    // =========================================================================
+    const state = {
+      activeTab: 'resumen',
+      range: 'all',
+      ipcMode: 'v_m',
+      basketUnit: 'ae',
+      tradeFlow: 'expo'
+    };
+
+    const charts = {};
+    const destroyChart = (id) => { if (charts[id]) { charts[id].destroy(); delete charts[id]; } };
+
+    const fmtNum = (v, d = 1) => (v === null || v === undefined || Number.isNaN(v)) ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const fmtArs = (v) => (v === null || v === undefined) ? '—' : '$' + Number(v).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtUsd = (v) => (v === null || v === undefined) ? '—' : Number(v).toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+    // Maps for fast lookup
+    const ipcCoreMap = new Map(IPC_CORE.map(r => [r[0], r]));
+    const ipcGenMap = new Map(IPC_GEN.map(r => [r[0], r]));
+    const wageGenMap = new Map(WAGES_GEN.map(r => [r[0], r]));
+    const wagePrivMap = new Map(WAGES_PRIV.map(r => [r[0], r]));
+    const wageNoRegMap = new Map(WAGES_NOREG.map(r => [r[0], r]));
+    const basketMap = new Map(BASKETS.map(r => [r[0], r]));
+    const ipiManufMap = new Map(IPI_MANUF.map(r => [r[0], r]));
+    const ipiMinMap = new Map(IPI_MINERO.map(r => [r[0], r]));
+    const iccMap = new Map(ICC.map(r => [r[0], r]));
+
+    function getStartMonth() {
+      if (state.range === '12m') return '2025-12';
+      if (state.range === '2024') return '2024-01';
+      if (state.range === '2020') return '2020-01';
+      return '2016-01';
+    }
+    function getStartYear() {
+      if (state.range === '12m') return 2025;
+      if (state.range === '2024') return 2024;
+      if (state.range === '2020') return 2020;
+      return 2016;
+    }
+    function filterMonthly(rows) {
+      const start = getStartMonth();
+      return rows.filter(r => r[0] >= start);
+    }
+    function filterYearPrefix(rows) {
+      const y = getStartYear();
+      return rows.filter(r => parseInt(r[0].slice(0, 4), 10) >= y);
+    }
+
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.font.size = 11;
+    Chart.defaults.color = '#64748b';
+    Chart.defaults.plugins.legend.labels.usePointStyle = true;
+    Chart.defaults.plugins.legend.labels.boxWidth = 8;
+
+    const baseOpts = (ySuffix = '') => ({
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        tooltip: {
+          backgroundColor: '#0f172a',
+          padding: 10,
+          cornerRadius: 8,
+          callbacks: {
+            label: (ctx) => {
+              const v = ctx.parsed.y;
+              if (v === null || v === undefined) return `${ctx.dataset.label}: —`;
+              return `${ctx.dataset.label}: ${fmtNum(v, Math.abs(v) < 10 ? 2 : 1)}${ySuffix}`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } },
+        y: {
+          grid: { color: '#f1f5f9' },
+          ticks: { callback: (v) => `${Number(v).toLocaleString('es-AR')}${ySuffix}` }
+        }
+      }
+    });
+
+    // =========================================================================
+    // KPI CARDS (Resumen)
+    // =========================================================================
+    function renderKPIs() {
+      const kpis = [
+        { label: 'IPC Mensual', value: '1,5%', sub: '31,9% i.a. · 2026-11', badge: 'Núcleo 1,4%', color: 'sky', icon: 'percent' },
+        { label: 'CBT Hogar Tipo 2', value: '$1.697.128', sub: '+35,0% i.a. · 2026-11', badge: '4 integrantes', color: 'amber', icon: 'shopping-basket' },
+        { label: 'EMAE Interanual', value: '-1,8%', sub: '0,0% m. desest. · 2026-10', badge: 'Nivel general', color: 'rose', icon: 'activity' },
+        { label: 'Salarios (Gral.)', value: '+1,57%', sub: '33,1% i.a. · 2026-10', badge: 'Mensual', color: 'indigo', icon: 'wallet' },
+        { label: 'Pobreza (EPH)', value: '32,3%', sub: 'Indig. 7,5% · 2026 S1', badge: 'Provisorio', color: 'orange', icon: 'users' },
+        { label: 'Desocupación', value: '8,3%', sub: 'Empleo 44,6% · 2026 T3', badge: 'Provisorio', color: 'emerald', icon: 'briefcase' }
+      ];
+      const palette = {
+        sky: 'bg-sky-50 text-sky-600',
+        amber: 'bg-amber-50 text-amber-600',
+        rose: 'bg-rose-50 text-rose-600',
+        indigo: 'bg-indigo-50 text-indigo-600',
+        orange: 'bg-orange-50 text-orange-600',
+        emerald: 'bg-emerald-50 text-emerald-600'
+      };
+      document.getElementById('kpiGrid').innerHTML = kpis.map(k => `
+        <div class="card kpi-card p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-semibold text-slate-500">${k.label}</span>
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center ${palette[k.color]}">
+              <i data-lucide="${k.icon}" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+          <div class="text-2xl font-extrabold tracking-tight text-slate-900 tabular-nums">${k.value}</div>
+          <div class="mt-2 flex items-center justify-between gap-1 text-[11px] text-slate-500">
+            <span>${k.sub}</span>
+          </div>
+          <div class="mt-1.5">
+            <span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${k.badge}</span>
+          </div>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // RENDER POR PESTAÑA
+    // =========================================================================
+    function renderResumen() {
+      renderKPIs();
+      // Overview IPC
+      const ipcRows = filterMonthly(IPC_GEN);
+      destroyChart('ovIpcChart');
+      charts.ovIpcChart = new Chart(document.getElementById('ovIpcChart'), {
+        type: 'line',
+        data: {
+          labels: ipcRows.map(r => r[0]),
+          datasets: [
+            { label: 'Nivel General', data: ipcRows.map(r => r[1]), borderColor: '#0284c7', backgroundColor: 'rgba(2,132,199,0.1)', borderWidth: 2, tension: 0.25, fill: true, pointRadius: ipcRows.length > 40 ? 0 : 2.5 },
+            { label: 'Núcleo', data: ipcRows.map(r => ipcCoreMap.get(r[0])?.[1] ?? null), borderColor: '#f59e0b', borderWidth: 2, tension: 0.25, borderDash: [4, 3], pointRadius: 0 }
+          ]
+        },
+        options: baseOpts('%')
+      });
+
+      // Overview EMAE
+      const emaeRows = filterMonthly(EMAE);
+      destroyChart('ovEmaeChart');
+      charts.ovEmaeChart = new Chart(document.getElementById('ovEmaeChart'), {
+        type: 'line',
+        data: {
+          labels: emaeRows.map(r => r[0]),
+          datasets: [{
+            label: 'EMAE desestacionalizado',
+            data: emaeRows.map(r => r[3]),
+            borderColor: '#4f46e5',
+            backgroundColor: 'rgba(79,70,229,0.08)',
+            borderWidth: 2,
+            tension: 0.25,
+            fill: true,
+            pointRadius: emaeRows.length > 40 ? 0 : 2.5
+          }]
+        },
+        options: baseOpts('')
+      });
+
+      // Overview Poverty
+      const povRows = filterYearPrefix(POVERTY);
+      destroyChart('ovPovertyChart');
+      charts.ovPovertyChart = new Chart(document.getElementById('ovPovertyChart'), {
+        type: 'line',
+        data: {
+          labels: povRows.map(r => r[0] + (r[5] ? '*' : '')),
+          datasets: [
+            { label: 'Pobreza (personas)', data: povRows.map(r => r[1]), borderColor: '#e11d48', backgroundColor: 'rgba(225,29,72,0.08)', borderWidth: 2.2, tension: 0.2, fill: true, pointRadius: 3 },
+            { label: 'Indigencia (personas)', data: povRows.map(r => r[2]), borderColor: '#f97316', borderWidth: 2, tension: 0.2, pointRadius: 2.5 }
+          ]
+        },
+        options: baseOpts('%')
+      });
+
+      // Overview Trade
+      const trRows = filterYearPrefix(TRADE_ANNUAL);
+      destroyChart('ovTradeChart');
+      charts.ovTradeChart = new Chart(document.getElementById('ovTradeChart'), {
+        type: 'bar',
+        data: {
+          labels: trRows.map(r => r[0]),
+          datasets: [
+            { label: 'Expo FOB', data: trRows.map(r => r[1]), backgroundColor: '#10b981', borderRadius: 5 },
+            { label: 'Impo CIF', data: trRows.map(r => r[2]), backgroundColor: '#64748b', borderRadius: 5 }
+          ]
+        },
+        options: baseOpts(' M USD')
+      });
+    }
+
+    function renderInflacion() {
+      const m = state.ipcMode;
+      const idx = m === 'v_m' ? 1 : 2;
+      const modeLabel = m === 'v_m' ? 'mensual (%)' : 'interanual (%)';
+      document.getElementById('ipcTitle').textContent = `IPC Nacional: Nivel General vs. Núcleo — ${modeLabel}`;
+      document.getElementById('wagesTitle').textContent = `Salarios por sector vs. IPC — ${modeLabel}`;
+
+      const ipcRows = filterMonthly(IPC_GEN);
+      destroyChart('ipcChart');
+      charts.ipcChart = new Chart(document.getElementById('ipcChart'), {
+        type: 'line',
+        data: {
+          labels: ipcRows.map(r => r[0]),
+          datasets: [
+            { label: 'IPC General', data: ipcRows.map(r => r[idx]), borderColor: '#0284c7', backgroundColor: 'rgba(2,132,199,0.1)', borderWidth: 2.2, tension: 0.2, fill: true, pointRadius: ipcRows.length > 40 ? 0 : 2.5 },
+            { label: 'IPC Núcleo', data: ipcRows.map(r => ipcCoreMap.get(r[0])?.[idx] ?? null), borderColor: '#f59e0b', borderWidth: 2, tension: 0.2, pointRadius: ipcRows.length > 40 ? 0 : 2 }
+          ]
+        },
+        options: baseOpts('%')
+      });
+
+      const wRows = filterMonthly(WAGES_GEN);
+      destroyChart('wagesVsIpcChart');
+      charts.wagesVsIpcChart = new Chart(document.getElementById('wagesVsIpcChart'), {
+        type: 'line',
+        data: {
+          labels: wRows.map(r => r[0]),
+          datasets: [
+            { label: 'IPC General', data: wRows.map(r => ipcGenMap.get(r[0])?.[idx] ?? null), borderColor: '#e11d48', borderWidth: 2, borderDash: [5, 3], tension: 0.2, pointRadius: 0 },
+            { label: 'Salarios Nivel Gral.', data: wRows.map(r => r[idx]), borderColor: '#0f172a', borderWidth: 2.2, tension: 0.2, pointRadius: wRows.length > 40 ? 0 : 2 },
+            { label: 'Privado Registrado', data: wRows.map(r => wagePrivMap.get(r[0])?.[idx] ?? null), borderColor: '#0284c7', borderWidth: 1.8, tension: 0.2, pointRadius: 0 },
+            { label: 'No Registrado', data: wRows.map(r => wageNoRegMap.get(r[0])?.[idx] ?? null), borderColor: '#10b981', borderWidth: 1.8, tension: 0.2, pointRadius: 0 }
+          ]
+        },
+        options: baseOpts('%')
+      });
+
+      // Salario real rebasado a 100 al primer mes común del rango
+      const common = wRows.filter(r => ipcGenMap.get(r[0])?.[3] && r[3]);
+      let realGen = [], realPriv = [], realNoReg = [];
+      let basePeriod = '—', endPeriod = '—';
+      if (common.length > 0) {
+        basePeriod = common[0][0];
+        endPeriod = common[common.length - 1][0];
+        const bIpc = ipcGenMap.get(basePeriod)[3];
+        const bGen = common[0][3] / bIpc;
+        const bPriv = (wagePrivMap.get(basePeriod)?.[3] ?? 1) / bIpc;
+        const bNoReg = (wageNoRegMap.get(basePeriod)?.[3] ?? 1) / bIpc;
+        realGen = common.map(r => Number((((r[3] / ipcGenMap.get(r[0])[3]) / bGen) * 100).toFixed(1)));
+        realPriv = common.map(r => {
+          const wp = wagePrivMap.get(r[0])?.[3];
+          return wp ? Number((((wp / ipcGenMap.get(r[0])[3]) / bPriv) * 100).toFixed(1)) : null;
+        });
+        realNoReg = common.map(r => {
+          const wn = wageNoRegMap.get(r[0])?.[3];
+          return wn ? Number((((wn / ipcGenMap.get(r[0])[3]) / bNoReg) * 100).toFixed(1)) : null;
+        });
+        const deltaGen = (realGen[realGen.length - 1] - 100).toFixed(1);
+        const deltaPriv = (realPriv[realPriv.length - 1] - 100).toFixed(1);
+        const deltaNoReg = (realNoReg[realNoReg.length - 1] - 100).toFixed(1);
+        document.getElementById('realWageSummary').innerHTML =
+          `Base 100 en <strong>${basePeriod}</strong> → cierre <strong>${endPeriod}</strong>: Nivel gral. <strong>${deltaGen > 0 ? '+' : ''}${fmtNum(deltaGen, 1)}%</strong> · Priv. reg. <strong>${deltaPriv > 0 ? '+' : ''}${fmtNum(deltaPriv, 1)}%</strong> · No reg. <strong>${deltaNoReg > 0 ? '+' : ''}${fmtNum(deltaNoReg, 1)}%</strong> (cálculo propio).`;
+      }
+      destroyChart('realWageChart');
+      charts.realWageChart = new Chart(document.getElementById('realWageChart'), {
+        type: 'line',
+        data: {
+          labels: common.map(r => r[0]),
+          datasets: [
+            { label: 'Nivel General', data: realGen, borderColor: '#0f172a', borderWidth: 2.2, tension: 0.2, pointRadius: 0 },
+            { label: 'Privado Registrado', data: realPriv, borderColor: '#0284c7', borderWidth: 2, tension: 0.2, pointRadius: 0 },
+            { label: 'No Registrado', data: realNoReg, borderColor: '#10b981', borderWidth: 2, tension: 0.2, pointRadius: 0 }
+          ]
+        },
+        options: baseOpts('')
+      });
+
+      // Canastas GBA
+      const bRows = filterMonthly(BASKETS);
+      const isH2 = state.basketUnit === 'h2';
+      destroyChart('basketsChart');
+      charts.basketsChart = new Chart(document.getElementById('basketsChart'), {
+        type: 'line',
+        data: {
+          labels: bRows.map(r => r[0]),
+          datasets: [
+            { label: isH2 ? 'CBT Hogar Tipo 2 (ARS)' : 'CBT Adulto Equiv. (ARS)', data: bRows.map(r => isH2 ? r[2] : r[1]), borderColor: '#e11d48', backgroundColor: 'rgba(225,29,72,0.08)', borderWidth: 2.2, fill: true, tension: 0.2, pointRadius: 0 },
+            { label: isH2 ? 'CBA Hogar Tipo 2 (ARS)' : 'CBA Adulto Equiv. (ARS)', data: bRows.map(r => isH2 ? r[4] : r[3]), borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.08)', borderWidth: 2, fill: true, tension: 0.2, pointRadius: 0 }
+          ]
+        },
+        options: {
+          ...baseOpts(''),
+          plugins: {
+            tooltip: {
+              backgroundColor: '#0f172a',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: { label: (ctx) => `${ctx.dataset.label}: ${fmtArs(ctx.parsed.y)}` }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } },
+            y: { grid: { color: '#f1f5f9' }, ticks: { callback: (v) => '$' + (v >= 1000000 ? (v/1000000).toFixed(1)+'M' : (v >= 1000 ? (v/1000).toFixed(0)+'k' : v)) } }
+          }
+        }
+      });
+
+      // Tabla (últimos 18 meses del filtro, orden inverso)
+      const recent = ipcRows.slice(-18).reverse();
+      document.getElementById('inflacionRowCount').textContent = `Mostrando ${recent.length} de ${ipcRows.length} meses`;
+      document.getElementById('inflacionTableBody').innerHTML = recent.map(r => {
+        const p = r[0];
+        const c = ipcCoreMap.get(p);
+        const w = wageGenMap.get(p);
+        const b = basketMap.get(p);
+        return `<tr class="hover:bg-slate-50">
+          <td class="px-4 py-2 font-semibold text-slate-800">${p}</td>
+          <td class="px-4 py-2 text-right">${fmtNum(r[1], 1)}</td>
+          <td class="px-4 py-2 text-right">${fmtNum(r[2], 1)}</td>
+          <td class="px-4 py-2 text-right">${fmtNum(c?.[1], 1)}</td>
+          <td class="px-4 py-2 text-right">${fmtNum(w?.[1], 2)}</td>
+          <td class="px-4 py-2 text-right">${fmtNum(w?.[2], 2)}</td>
+          <td class="px-4 py-2 text-right">${b ? fmtArs(b[2]) : '—'}</td>
+          <td class="px-4 py-2 text-right">${b ? fmtArs(b[4]) : '—'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderActividad() {
+      const eRows = filterMonthly(EMAE);
+      destroyChart('emaeIndexChart');
+      charts.emaeIndexChart = new Chart(document.getElementById('emaeIndexChart'), {
+        type: 'line',
+        data: {
+          labels: eRows.map(r => r[0]),
+          datasets: [{ label: 'Índice desest. (2004=100)', data: eRows.map(r => r[3]), borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,0.1)', borderWidth: 2.2, fill: true, tension: 0.2, pointRadius: eRows.length > 40 ? 0 : 2.5 }]
+        },
+        options: baseOpts('')
+      });
+
+      destroyChart('emaeYoyChart');
+      charts.emaeYoyChart = new Chart(document.getElementById('emaeYoyChart'), {
+        type: 'bar',
+        data: {
+          labels: eRows.map(r => r[0]),
+          datasets: [{
+            label: 'EMAE i.a. (%)',
+            data: eRows.map(r => r[1]),
+            backgroundColor: eRows.map(r => (r[1] ?? 0) >= 0 ? 'rgba(16,185,129,0.85)' : 'rgba(225,29,72,0.85)'),
+            borderRadius: 3
+          }]
+        },
+        options: baseOpts('%')
+      });
+
+      destroyChart('ipiYoyChart');
+      charts.ipiYoyChart = new Chart(document.getElementById('ipiYoyChart'), {
+        type: 'line',
+        data: {
+          labels: eRows.map(r => r[0]),
+          datasets: [
+            { label: 'IPI Manufacturero i.a.', data: eRows.map(r => ipiManufMap.get(r[0])?.[1] ?? null), borderColor: '#0284c7', borderWidth: 2, tension: 0.2, pointRadius: 0 },
+            { label: 'IPI Minero i.a.', data: eRows.map(r => ipiMinMap.get(r[0])?.[1] ?? null), borderColor: '#f59e0b', borderWidth: 2, tension: 0.2, pointRadius: 0 }
+          ]
+        },
+        options: baseOpts('%')
+      });
+
+      const iRows = filterMonthly(ICC);
+      destroyChart('iccChart');
+      charts.iccChart = new Chart(document.getElementById('iccChart'), {
+        type: 'bar',
+        data: {
+          labels: iRows.map(r => r[0] + (r[3] ? '*' : '')),
+          datasets: [
+            { type: 'bar', label: 'Mensual (%)', data: iRows.map(r => r[1]), backgroundColor: 'rgba(14,165,233,0.65)', borderRadius: 3, yAxisID: 'y' },
+            { type: 'line', label: 'Interanual (%)', data: iRows.map(r => r[2]), borderColor: '#0f172a', borderWidth: 2, tension: 0.2, pointRadius: 0, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          ...baseOpts('%'),
+          scales: {
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } },
+            y: { position: 'left', grid: { color: '#f1f5f9' }, ticks: { callback: v => v + '%' } },
+            y1: { position: 'right', grid: { drawOnChartArea: false }, ticks: { callback: v => v + '%' } }
+          }
+        }
+      });
+
+      const recent = iRows.slice(-18).reverse();
+      document.getElementById('actividadRowCount').textContent = `Mostrando ${recent.length} de ${iRows.length} meses`;
+      document.getElementById('actividadTableBody').innerHTML = recent.map(r => {
+        const p = r[0];
+        const em = EMAE.find(x => x[0] === p);
+        const mn = ipiManufMap.get(p);
+        const mi = ipiMinMap.get(p);
+        return `<tr class="hover:bg-slate-50">
+          <td class="px-4 py-2 font-semibold text-slate-800">${p}</td>
+          <td class="px-4 py-2 text-right">${fmtNum(em?.[3], 2)}</td>
+          <td class="px-4 py-2 text-right ${em && em[1] < 0 ? 'text-rose-600' : 'text-emerald-700'}">${fmtNum(em?.[1], 2)}</td>
+          <td class="px-4 py-2 text-right">${fmtNum(mn?.[1], 2)}</td>
+          <td class="px-4 py-2 text-right">${fmtNum(mi?.[1], 2)}</td>
+          <td class="px-4 py-2 text-right">${fmtNum(r[1], 1)}</td>
+          <td class="px-4 py-2 text-right">${fmtNum(r[2], 1)}</td>
+          <td class="px-4 py-2">${r[3] ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">Provisorio</span>' : '<span class="text-slate-400">Definitivo</span>'}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderSocial() {
+      const pRows = filterYearPrefix(POVERTY);
+      destroyChart('povertyChart');
+      charts.povertyChart = new Chart(document.getElementById('povertyChart'), {
+        type: 'line',
+        data: {
+          labels: pRows.map(r => r[0] + (r[5] ? '*' : '')),
+          datasets: [
+            { label: 'Pobreza (personas)', data: pRows.map(r => r[1]), borderColor: '#e11d48', borderWidth: 2.3, tension: 0.2, pointRadius: 3 },
+            { label: 'Pobreza (hogares)', data: pRows.map(r => r[3]), borderColor: '#fb7185', borderDash: [4,3], borderWidth: 1.8, tension: 0.2, pointRadius: 2 },
+            { label: 'Indigencia (personas)', data: pRows.map(r => r[2]), borderColor: '#f59e0b', borderWidth: 2, tension: 0.2, pointRadius: 2.5 },
+            { label: 'Indigencia (hogares)', data: pRows.map(r => r[4]), borderColor: '#fcd34d', borderDash: [4,3], borderWidth: 1.8, tension: 0.2, pointRadius: 2 }
+          ]
+        },
+        options: baseOpts('%')
+      });
+
+      const lRows = filterYearPrefix(LABOR);
+      destroyChart('unemploymentChart');
+      charts.unemploymentChart = new Chart(document.getElementById('unemploymentChart'), {
+        type: 'line',
+        data: {
+          labels: lRows.map(r => r[0] + (r[7] ? '*' : '')),
+          datasets: [
+            { label: 'Desocupación (% PEA)', data: lRows.map(r => r[3]), borderColor: '#e11d48', backgroundColor: 'rgba(225,29,72,0.08)', fill: true, borderWidth: 2.2, tension: 0.2, pointRadius: 2.5 },
+            { label: 'Subocupación (% PEA)', data: lRows.map(r => r[4]), borderColor: '#6366f1', borderWidth: 2, tension: 0.2, pointRadius: 2 }
+          ]
+        },
+        options: baseOpts('%')
+      });
+
+      destroyChart('activityEmploymentChart');
+      charts.activityEmploymentChart = new Chart(document.getElementById('activityEmploymentChart'), {
+        type: 'line',
+        data: {
+          labels: lRows.map(r => r[0] + (r[7] ? '*' : '')),
+          datasets: [
+            { label: 'Actividad (% pob.)', data: lRows.map(r => r[1]), borderColor: '#0284c7', borderWidth: 2.2, tension: 0.2, pointRadius: 2.5 },
+            { label: 'Empleo (% pob.)', data: lRows.map(r => r[2]), borderColor: '#10b981', borderWidth: 2.2, tension: 0.2, pointRadius: 2.5 }
+          ]
+        },
+        options: baseOpts('%')
+      });
+
+      const fRows = lRows.filter(r => r[5] !== null);
+      destroyChart('formalityChart');
+      charts.formalityChart = new Chart(document.getElementById('formalityChart'), {
+        type: 'bar',
+        data: {
+          labels: fRows.map(r => r[0] + (r[7] ? '*' : '')),
+          datasets: [
+            { label: 'Empleo formal (% pob.)', data: fRows.map(r => r[5]), backgroundColor: '#0284c7', borderRadius: 4 },
+            { label: 'Empleo informal (% pob.)', data: fRows.map(r => r[6]), backgroundColor: '#f59e0b', borderRadius: 4 }
+          ]
+        },
+        options: {
+          ...baseOpts('%'),
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, grid: { color: '#f1f5f9' }, ticks: { callback: v => v + '%' } }
+          }
+        }
+      });
+
+      document.getElementById('povertyTableBody').innerHTML = [...pRows].reverse().map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-2 font-semibold text-slate-800">${r[0]} ${r[5] ? '<span class="text-[10px] text-amber-700 font-semibold">(prov.)</span>' : ''}</td>
+          <td class="px-4 py-2 text-right font-semibold">${fmtNum(r[1], 1)}%</td>
+          <td class="px-4 py-2 text-right">${fmtNum(r[2], 1)}%</td>
+          <td class="px-4 py-2 text-right">${fmtNum(r[3], 1)}%</td>
+          <td class="px-4 py-2 text-right">${fmtNum(r[4], 1)}%</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('laborTableBody').innerHTML = [...lRows].reverse().map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-2 font-semibold text-slate-800">${r[0]} ${r[7] ? '<span class="text-[10px] text-amber-700 font-semibold">(prov.)</span>' : ''}</td>
+          <td class="px-4 py-2 text-right">${fmtNum(r[1], 1)}%</td>
+          <td class="px-4 py-2 text-right">${fmtNum(r[2], 1)}%</td>
+          <td class="px-4 py-2 text-right font-semibold">${fmtNum(r[3], 1)}%</td>
+          <td class="px-4 py-2 text-right">${fmtNum(r[4], 1)}%</td>
+          <td class="px-4 py-2 text-right">${r[5] !== null ? fmtNum(r[6], 1) + '%' : '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderComercio() {
+      const trRows = filterYearPrefix(TRADE_ANNUAL);
+      destroyChart('tradeAnnualChart');
+      charts.tradeAnnualChart = new Chart(document.getElementById('tradeAnnualChart'), {
+        type: 'bar',
+        data: {
+          labels: trRows.map(r => r[0]),
+          datasets: [
+            { type: 'bar', label: 'Exportaciones FOB', data: trRows.map(r => r[1]), backgroundColor: 'rgba(16,185,129,0.85)', borderRadius: 4, order: 2 },
+            { type: 'bar', label: 'Importaciones CIF', data: trRows.map(r => r[2]), backgroundColor: 'rgba(100,116,139,0.8)', borderRadius: 4, order: 2 },
+            { type: 'line', label: 'Saldo calculado (Expo − Impo)', data: trRows.map(r => Number((r[1] - r[2]).toFixed(2))), borderColor: '#0284c7', backgroundColor: '#0284c7', borderWidth: 2.5, tension: 0.2, pointRadius: 4, order: 1 }
+          ]
+        },
+        options: baseOpts(' M USD')
+      });
+
+      const isExpo = state.tradeFlow === 'expo';
+      document.getElementById('tradeCountryTitle').textContent = isExpo
+        ? 'Top 10 destinos de exportación (2026 ene–nov)'
+        : 'Top 10 orígenes de importación (2026 ene–nov)';
+      document.getElementById('tradeCatTitle').textContent = isExpo
+        ? 'Exportaciones por gran rubro (2026 ene–nov)'
+        : 'Importaciones por uso económico (2026 ene–nov)';
+
+      const cRows = TRADE_COUNTRIES_2026[state.tradeFlow];
+      destroyChart('tradeCountryChart');
+      charts.tradeCountryChart = new Chart(document.getElementById('tradeCountryChart'), {
+        type: 'bar',
+        data: {
+          labels: cRows.map(r => r[0]),
+          datasets: [{ label: 'Millones de USD', data: cRows.map(r => r[1]), backgroundColor: isExpo ? '#10b981' : '#0284c7', borderRadius: 5 }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { backgroundColor: '#0f172a', padding: 10, cornerRadius: 8, callbacks: { label: ctx => `${fmtUsd(ctx.parsed.x)} M USD` } }
+          },
+          scales: {
+            x: { grid: { color: '#f1f5f9' }, ticks: { callback: v => Number(v).toLocaleString('es-AR') } },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+
+      const catRows = TRADE_CATS_2026[state.tradeFlow];
+      destroyChart('tradeCatChart');
+      charts.tradeCatChart = new Chart(document.getElementById('tradeCatChart'), {
+        type: 'doughnut',
+        data: {
+          labels: catRows.map(r => r[0]),
+          datasets: [{
+            data: catRows.map(r => r[1]),
+            backgroundColor: ['#0284c7', '#10b981', '#f59e0b', '#6366f1', '#e11d48', '#64748b', '#94a3b8'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '58%',
+          plugins: {
+            legend: { position: 'bottom' },
+            tooltip: { backgroundColor: '#0f172a', padding: 10, cornerRadius: 8, callbacks: { label: ctx => `${ctx.label}: ${fmtUsd(ctx.parsed)} M USD` } }
+          }
+        }
+      });
+
+      document.getElementById('tradeTableBody').innerHTML = [...trRows].reverse().map(r => {
+        const saldo = r[1] - r[2];
+        return `<tr class="hover:bg-slate-50">
+          <td class="px-4 py-2 font-semibold text-slate-800">${r[0]}</td>
+          <td class="px-4 py-2 text-right">${fmtUsd(r[1])}</td>
+          <td class="px-4 py-2 text-right">${fmtUsd(r[2])}</td>
+          <td class="px-4 py-2 text-right font-semibold ${saldo >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${saldo >= 0 ? '+' : ''}${fmtUsd(saldo)}</td>
+          <td class="px-4 py-2 text-right">${fmtUsd(r[3])}</td>
+          <td class="px-4 py-2 text-right">${fmtUsd(r[4])}</td>
+          <td class="px-4 py-2 text-right text-slate-500">${Number(r[5]).toLocaleString('es-AR')}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderActiveTab() {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${state.activeTab}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === state.activeTab));
+
+      if (state.activeTab === 'resumen') renderResumen();
+      else if (state.activeTab === 'inflacion') renderInflacion();
+      else if (state.activeTab === 'actividad') renderActividad();
+      else if (state.activeTab === 'social') renderSocial();
+      else if (state.activeTab === 'comercio') renderComercio();
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // DESCARGA CSV
+    // =========================================================================
+    function downloadCsv(filename, headers, rows) {
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = '\uFEFF' + [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // LISTENERS
+    // =========================================================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        renderActiveTab();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.querySelectorAll('.goto-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.goto;
+        renderActiveTab();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.querySelectorAll('.range-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.range = btn.dataset.range;
+        document.querySelectorAll('.range-btn').forEach(b => b.classList.toggle('active', b.dataset.range === state.range));
+        renderActiveTab();
+      });
+    });
+
+    document.querySelectorAll('#ipcModeToggle .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.ipcMode = btn.dataset.mode;
+        document.querySelectorAll('#ipcModeToggle .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.ipcMode));
+        renderInflacion();
+      });
+    });
+
+    document.querySelectorAll('#basketUnitToggle .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.basketUnit = btn.dataset.unit;
+        document.querySelectorAll('#basketUnitToggle .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.unit === state.basketUnit));
+        renderInflacion();
+      });
+    });
+
+    document.querySelectorAll('#tradeFlowToggle .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tradeFlow = btn.dataset.flow;
+        document.querySelectorAll('#tradeFlowToggle .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.flow === state.tradeFlow));
+        renderComercio();
+      });
+    });
+
+    document.getElementById('exportInflacionCsv').addEventListener('click', () => {
+      const rows = filterMonthly(IPC_GEN).map(r => {
+        const p = r[0];
+        const c = ipcCoreMap.get(p);
+        const w = wageGenMap.get(p);
+        const b = basketMap.get(p);
+        return [p, r[1], r[2], r[3], c?.[1], c?.[2], w?.[1], w?.[2], b?.[1], b?.[2], b?.[3], b?.[4]];
+      });
+      downloadCsv(`indec_inflacion_salarios_${state.range}.csv`,
+        ['periodo','ipc_vm','ipc_via','ipc_indice','nucleo_vm','nucleo_via','salarios_gral_vm','salarios_gral_via','cbt_ae_ars','cbt_h2_ars','cba_ae_ars','cba_h2_ars'], rows);
+    });
+
+    document.getElementById('exportActividadCsv').addEventListener('click', () => {
+      const rows = filterMonthly(ICC).map(r => {
+        const p = r[0];
+        const em = EMAE.find(x => x[0] === p);
+        const mn = ipiManufMap.get(p);
+        const mi = ipiMinMap.get(p);
+        return [p, em?.[3], em?.[1], em?.[2], mn?.[1], mi?.[1], r[1], r[2], r[3] ? 'Provisorio' : 'Definitivo'];
+      });
+      downloadCsv(`indec_actividad_icc_${state.range}.csv`,
+        ['periodo','emae_desest','emae_via','emae_vm','ipi_manuf_via','ipi_minero_via','icc_vm','icc_via','icc_estado'], rows);
+    });
+
+    document.getElementById('exportSocialCsv').addEventListener('click', () => {
+      const rows = filterYearPrefix(LABOR).map(r => [r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7] ? 'Provisorio' : 'Definitivo']);
+      downloadCsv(`indec_eph_trabajo_${state.range}.csv`,
+        ['trimestre','actividad_pct','empleo_pct','desocupacion_pct','subocupacion_pct','formal_pct','informal_pct','estado'], rows);
+    });
+
+    document.getElementById('exportComercioCsv').addEventListener('click', () => {
+      const rows = filterYearPrefix(TRADE_ANNUAL).map(r => [r[0], r[1], r[2], (r[1] - r[2]).toFixed(2), r[3], r[4], r[5]]);
+      downloadCsv(`indec_comercio_exterior_${state.range}.csv`,
+        ['anio','expo_fob_musd','impo_cif_musd','saldo_calc_musd','expo_miles_t','impo_miles_t','filas_conf_expo'], rows);
+    });
+
+    // Rebuild lookup maps after live data.json load
+    function rebuildMaps() {
+      ipcCoreMap.clear(); IPC_CORE.forEach(r => ipcCoreMap.set(r[0], r));
+      ipcGenMap.clear(); IPC_GEN.forEach(r => ipcGenMap.set(r[0], r));
+      wageGenMap.clear(); WAGES_GEN.forEach(r => wageGenMap.set(r[0], r));
+      wagePrivMap.clear(); WAGES_PRIV.forEach(r => wagePrivMap.set(r[0], r));
+      wageNoRegMap.clear(); WAGES_NOREG.forEach(r => wageNoRegMap.set(r[0], r));
+      basketMap.clear(); BASKETS.forEach(r => basketMap.set(r[0], r));
+      ipiManufMap.clear(); IPI_MANUF.forEach(r => ipiManufMap.set(r[0], r));
+      ipiMinMap.clear(); IPI_MINERO.forEach(r => ipiMinMap.set(r[0], r));
+      iccMap.clear(); ICC.forEach(r => iccMap.set(r[0], r));
+    }
+
+    async function loadLiveData() {
+      try {
+        const resp = await fetch('./data.json', { cache: 'no-store' });
+        if (!resp.ok) return;
+        const live = await resp.json();
+        const replaceArr = (target, srcArr) => {
+          if (Array.isArray(srcArr) && srcArr.length > 0) {
+            target.splice(0, target.length, ...srcArr);
+          }
+        };
+        replaceArr(IPC_GEN, live.ipc_gen);
+        replaceArr(IPC_CORE, live.ipc_core);
+        replaceArr(WAGES_GEN, live.wages_gen);
+        replaceArr(WAGES_PRIV, live.wages_priv);
+        replaceArr(WAGES_NOREG, live.wages_noreg);
+        replaceArr(BASKETS, live.baskets);
+        replaceArr(EMAE, live.emae);
+        replaceArr(IPI_MANUF, live.ipi_manuf);
+        replaceArr(IPI_MINERO, live.ipi_minero);
+        replaceArr(ICC, live.icc);
+        replaceArr(LABOR, live.labor);
+        replaceArr(POVERTY, live.poverty);
+        if (live.updated_at) {
+          const el = document.getElementById('lastSyncText');
+          if (el) {
+            const d = new Date(live.updated_at);
+            const txt = Number.isNaN(d.getTime()) ? live.updated_at : d.toLocaleString('es-AR');
+            el.textContent = `Actualizado desde api.indec.gob.ar: ${txt}`;
+          }
+        }
+        rebuildMaps();
+      } catch (_err) {
+        // Fallback silencioso a los datos embebidos verificados (29/12/2026)
+      }
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadLiveData();
+      renderActiveTab();
+    });
+  </script>
+</body>
+</html>
