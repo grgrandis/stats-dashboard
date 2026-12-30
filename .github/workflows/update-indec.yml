@@ -1,0 +1,36 @@
+name: Actualizar datos INDEC
+
+on:
+  schedule:
+    # Lunes a viernes 16:00 hora Argentina (19:00 UTC)
+    - cron: "0 19 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Consultar API INDEC y generar data.json
+        env:
+          INDEC_API_TOKEN: ${{ secrets.INDEC_API_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: python scripts/update_data.py
+
+      - name: Guardar cambios en data.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git diff --cached --quiet || git commit -m "Actualización automática INDEC"
+          git push
